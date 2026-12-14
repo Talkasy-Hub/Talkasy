@@ -1,0 +1,3471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TALKASY — Ficha de Nuevo Estudiante y Nivelación</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <!-- ==================== MODO INDEPENDIENTE DE SPEAKING (?view=speaking) ==================== -->
+  <section id="standalone-speaking-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-800 text-white px-6 py-5">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+              TALKASY — Módulo de Speaking
+            </span>
+            <h1 class="text-xl sm:text-2xl font-extrabold mt-1.5">Grabación Oral de Nivelación</h1>
+          </div>
+          <span id="sa-student-badge" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/15 border border-white/20">
+            Estudiante: —
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-blue-100 mt-1.5">
+          Graba tu respuesta en inglés en una sola toma, escúchala para verificarla y envíala directamente a tu carpeta de Google Drive.
+        </p>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-extrabold text-blue-900">1. Inicial (0 – A2)</div>
+            <p class="text-slate-600">Preséntate, di qué haces y describe tu rutina diaria con oraciones sencillas.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-extrabold text-indigo-900">2. Intermedio (A2 – B2)</div>
+            <p class="text-slate-600">Explica un problema laboral o cotidiano y cómo lo resolviste conectando ideas.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-extrabold text-purple-900">3. Avanzado (B2 – C1)</div>
+            <p class="text-slate-600">Comparte tu opinión sobre un tema actual dando razones y un ejemplo real.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              id="sa-btn-record"
+              onclick="standaloneStartRecording()"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+            >
+              ● Iniciar Grabación
+            </button>
+            <button
+              type="button"
+              id="sa-btn-stop"
+              onclick="standaloneStopRecording()"
+              disabled
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 disabled:opacity-40 text-white transition cursor-pointer"
+            >
+              ■ Detener
+            </button>
+            <button
+              type="button"
+              id="sa-btn-repeat"
+              onclick="standaloneResetRecording()"
+              class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition cursor-pointer"
+            >
+              ↺ Repetir Grabación
+            </button>
+            <span id="sa-timer" class="text-sm font-mono font-extrabold text-slate-800 ml-auto">00:00</span>
+          </div>
+
+          <p id="sa-status" class="text-xs sm:text-sm text-slate-700 bg-white border border-slate-200 rounded-xl px-3.5 py-2.5">
+            Pulsa «Iniciar Grabación» y acepta el permiso del micrófono cuando el navegador te lo solicite.
+          </p>
+
+          <audio id="sa-audio-preview" controls class="hidden w-full rounded-xl"></audio>
+        </div>
+
+        <div id="sa-success-box" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2">
+          <div class="font-extrabold text-sm">✓ ¡Audio guardado correctamente en Google Drive!</div>
+          <p id="sa-success-detail" class="text-xs text-emerald-900">
+            Tu grabación ya fue registrada en tu carpeta y vinculada a tu examen. Puedes regresar a la pestaña de tu ficha sin perder tu progreso.
+          </p>
+          <button
+            type="button"
+            onclick="standaloneReturnToExam()"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer"
+          >
+            ← Regresar a mi Ficha / Examen
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            id="sa-btn-send"
+            onclick="standaloneSendAudio()"
+            disabled
+            class="px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white transition cursor-pointer"
+          >
+            Guardar y Enviar Audio de Speaking →
+          </button>
+          <button
+            type="button"
+            onclick="standaloneReturnToExam()"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Volver a la Ficha Principal
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ENCABEZADO PRINCIPAL ==================== -->
+  <header id="main-app-header" class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-800 text-white shadow-lg no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/25 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            <path d="M8 10h.01"></path>
+            <path d="M12 10h.01"></path>
+            <path d="M16 10h.01"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xl sm:text-2xl font-extrabold tracking-tight">TALKASY</span>
+            <span id="role-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+              Modo Estudiante
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-blue-100">
+            Ficha de Nuevo Estudiante y Diagnóstico de Nivelación (0 a C1)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onclick="window.print()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition cursor-pointer"
+        >
+          Imprimir / PDF
+        </button>
+
+        <button
+          id="btn-switch-to-student"
+          type="button"
+          onclick="exitAdminToStudent()"
+          class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer"
+        >
+          Ir a Modo Estudiante
+        </button>
+
+        <button
+          id="btn-open-admin-modal"
+          type="button"
+          onclick="openAdminModal()"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+        >
+          Modo Administrador
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de enlace del estudiante visible en Modo Administrador -->
+    <div id="admin-student-link-bar" class="hidden bg-blue-950/80 border-t border-white/15">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-bold text-amber-300">Enlace para Estudiante:</span>
+          <code id="student-share-link-text" class="px-2 py-1 rounded-lg bg-black/30 text-blue-100 break-all"></code>
+        </div>
+        <button
+          type="button"
+          onclick="copyStudentLink()"
+          class="px-3 py-1.5 rounded-lg font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition self-start sm:self-auto cursor-pointer shrink-0"
+        >
+          Copiar Enlace del Estudiante
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificación flotante no bloqueante -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-xl border border-slate-700 text-xs sm:text-sm font-medium no-print"></div>
+
+  <!-- Navegación principal por pestañas -->
+  <nav id="main-app-nav" class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print" aria-label="Secciones principales">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto py-2">
+      <button
+        type="button"
+        id="tab-btn-ficha"
+        onclick="switchTab('ficha')"
+        class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-blue-900 text-white"
+      >
+        1. Ficha y Perfil del Estudiante
+      </button>
+      <button
+        type="button"
+        id="tab-btn-examen"
+        onclick="switchTab('examen')"
+        class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200"
+      >
+        2. Examen de Nivelación (0–C1)
+      </button>
+      <button
+        type="button"
+        id="tab-btn-reporte"
+        onclick="switchTab('reporte')"
+        class="tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200"
+      >
+        3. Ficha Consolidada
+      </button>
+      <button
+        type="button"
+        id="tab-btn-hub"
+        onclick="switchTab('hub')"
+        class="hidden tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer bg-amber-100 text-amber-950 hover:bg-amber-200"
+      >
+        4. Hub de Estudiantes (Admin)
+      </button>
+    </div>
+  </nav>
+
+  <!-- Contenido principal -->
+  <main id="main-app-main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- ==================== 1. FICHA Y PERFIL DEL ESTUDIANTE ==================== -->
+    <section id="tab-ficha" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 print-shadow-none space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Ficha de Nuevo Estudiante — TALKASY</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Completa tu programa, datos generales, horario tentativo y diagnóstico de objetivos.</p>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 self-start">
+            ID Registro: <strong id="current-student-id-label">STU-NEW</strong>
+          </span>
+        </div>
+
+        <!-- Programa y estado académico -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+              Programa y Estado Académico
+            </h2>
+            <button
+              type="button"
+              id="btn-quick-edit-programs"
+              onclick="openAdminCatalogJump()"
+              class="hidden text-xs font-bold text-indigo-700 hover:text-indigo-900 underline cursor-pointer"
+            >
+              + Agregar / Editar Opciones (Admin)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label for="field-program" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Tipo de Programa
+              </label>
+              <select
+                id="field-program"
+                onchange="syncFormToCurrentStudent()"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              ></select>
+            </div>
+
+            <div>
+              <label for="field-intensity" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Intensidad Semanal
+              </label>
+              <select
+                id="field-intensity"
+                onchange="syncFormToCurrentStudent()"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              ></select>
+            </div>
+
+            <div>
+              <label for="field-status" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Estatus
+              </label>
+              <select
+                id="field-status"
+                onchange="syncFormToCurrentStudent()"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              ></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Información general -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+            1. Información General del Estudiante
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="field-fullname" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Nombre Completo *
+              </label>
+              <input
+                type="text"
+                id="field-fullname"
+                oninput="syncFormToCurrentStudent()"
+                placeholder="Ej. María González"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="field-birthdate" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Fecha de Nacimiento
+              </label>
+              <input
+                type="date"
+                id="field-birthdate"
+                onchange="syncFormToCurrentStudent()"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="field-occupation" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Ocupación
+              </label>
+              <input
+                type="text"
+                id="field-occupation"
+                oninput="syncFormToCurrentStudent()"
+                placeholder="Ej. Estudiante universitario, Contadora, Emprendedor..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="field-profile" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Perfil Profesional
+              </label>
+              <input
+                type="text"
+                id="field-profile"
+                oninput="syncFormToCurrentStudent()"
+                placeholder="Ej. Atención al cliente, Finanzas, Tecnología, Turismo..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnóstico de necesidades y objetivos -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+            2. Diagnóstico de Necesidades y Objetivos
+          </h2>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <label class="block text-xs sm:text-sm font-bold text-slate-800">
+                ¿Por qué crees que todavía no hablas inglés?
+              </label>
+              <div id="barriers-checkbox-list" class="space-y-2 text-xs sm:text-sm"></div>
+              <div>
+                <label for="field-barrier-other" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Otro motivo / detalle adicional:
+                </label>
+                <input
+                  type="text"
+                  id="field-barrier-other"
+                  oninput="syncFormToCurrentStudent()"
+                  placeholder="Escribe aquí si tienes otro motivo..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <label class="block text-xs sm:text-sm font-bold text-slate-800">
+                Cuéntanos cuáles son tus objetivos
+              </label>
+              <div id="goals-checkbox-list" class="space-y-2 text-xs sm:text-sm"></div>
+              <div>
+                <label for="field-goal-other" class="block text-xs font-semibold text-slate-600 mb-1">
+                  Otro objetivo / meta personal:
+                </label>
+                <input
+                  type="text"
+                  id="field-goal-other"
+                  oninput="syncFormToCurrentStudent()"
+                  placeholder="Ej. Entrevista en inglés, mudanza, certificación..."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Días, horario y asignación académica -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+            3. Preferencia de Días, Horario y Asignación Académica
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label for="field-days-count" class="block text-xs font-bold text-slate-700 mb-1.5">
+                ¿Cuántos días a la semana?
+              </label>
+              <input
+                type="text"
+                id="field-days-count"
+                oninput="syncFormToCurrentStudent()"
+                placeholder="Ej. 3 días"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="field-days-list" class="block text-xs font-bold text-slate-700 mb-1.5">
+                ¿Cuáles días?
+              </label>
+              <input
+                type="text"
+                id="field-days-list"
+                oninput="syncFormToCurrentStudent()"
+                placeholder="Ej. Lunes, Miércoles y Viernes"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="field-schedule-time" class="block text-xs font-bold text-slate-700 mb-1.5">
+                ¿A qué hora?
+              </label>
+              <input
+                type="text"
+                id="field-schedule-time"
+                oninput="syncFormToCurrentStudent()"
+                placeholder="Ej. 6:00 PM"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div>
+              <label for="field-teacher" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Profesor Asignado (Admin)
+              </label>
+              <input
+                type="text"
+                id="field-teacher"
+                oninput="syncFormToCurrentStudent()"
+                placeholder="Por asignar"
+                class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+          <button
+            type="button"
+            onclick="saveFichaAndGoExam()"
+            class="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer"
+          >
+            Guardar Ficha e Ir al Examen de Nivelación →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. EXAMEN DE NIVELACIÓN (0–C1) ==================== -->
+    <section id="tab-examen" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 print-shadow-none space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Examen de Nivelación TALKASY (0 a C1)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Ponderación: <strong>Speaking 50%</strong> (solo si grabas audio; sin audio = 0%), <strong>Listening 25%</strong> y <strong>Selección Múltiple 25%</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="voice-selector" class="text-xs font-bold text-slate-700">Voz Listening:</label>
+            <select
+              id="voice-selector"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            >
+              <option value="">Voz automática en inglés</option>
+            </select>
+            <label for="speech-rate-selector" class="text-xs font-bold text-slate-700">Velocidad:</label>
+            <select
+              id="speech-rate-selector"
+              class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            >
+              <option value="0.85">0.85x</option>
+              <option value="0.95" selected>0.95x</option>
+              <option value="1.05">1.05x</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bloque A: Listening -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+              A. Comprehension — Listening (10 Preguntas)
+            </h3>
+            <span id="listening-progress-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-900">
+              0 / 10 respondidas
+            </span>
+          </div>
+          <div id="listening-questions-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Bloque B: Selección Múltiple -->
+        <div class="space-y-4 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+              B. Selección Múltiple — Gramática y Uso en Contexto (10 Preguntas)
+            </h3>
+            <span id="mc-progress-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-900">
+              0 / 10 respondidas
+            </span>
+          </div>
+          <div id="mc-questions-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Bloque C: Speaking -->
+        <div class="space-y-4 pt-4 border-t border-slate-100">
+          <h3 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+            C. Speaking — Grabación Oral (50% del Puntaje si Grabas Audio)
+          </h3>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Graba tu respuesta en inglés en una sola toma. No necesitas elegir una consigna antes de grabar: responde lo que puedas según tu nivel actual usando estas tres referencias:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <div class="font-extrabold text-blue-900">1. Inicial (0 – A2)</div>
+                <p class="text-slate-600">Preséntate, di qué haces y describe tu rutina diaria con oraciones sencillas.</p>
+                <p class="text-slate-500 italic">Ejemplo de idea: decir tu nombre, a qué te dedicas y qué haces normalmente en la mañana o en la tarde.</p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <div class="font-extrabold text-indigo-900">2. Intermedio (A2 – B2)</div>
+                <p class="text-slate-600">Explica un problema cotidiano o laboral y cómo lo resolviste, conectando ideas.</p>
+                <p class="text-slate-500 italic">Ejemplo de idea: contar un imprevisto en el trabajo, el estudio o un viaje y explicar qué hiciste para solucionarlo.</p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1">
+                <div class="font-extrabold text-purple-900">3. Avanzado (B2 – C1)</div>
+                <p class="text-slate-600">Comparte tu opinión sobre un tema general o actual, dando razones y un matiz o ejemplo.</p>
+                <p class="text-slate-500 italic">Ejemplo de idea: opinar sobre el teletrabajo o la constancia al estudiar, explicando ventajas y una limitación o ejemplo real.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <!-- Controles directos (visibles fuera de Google Sites) -->
+              <div id="direct-record-controls" class="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  id="btn-start-record"
+                  onclick="startSpeakingRecording()"
+                  class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer"
+                >
+                  ● Grabar Audio
+                </button>
+                <button
+                  type="button"
+                  id="btn-stop-record"
+                  onclick="stopSpeakingRecording()"
+                  disabled
+                  class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 disabled:opacity-40 text-white transition cursor-pointer"
+                >
+                  ■ Detener Grabación
+                </button>
+                <button
+                  type="button"
+                  id="btn-reset-record"
+                  onclick="resetSpeakingRecording()"
+                  class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition cursor-pointer"
+                >
+                  ↺ Volver a Grabar
+                </button>
+                <span id="recording-timer" class="text-xs font-mono font-bold text-slate-700">00:00</span>
+              </div>
+
+              <!-- Control sustituto cuando la app corre dentro de Google Sites -->
+              <div id="external-record-controls" class="hidden flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  id="btn-open-external-recorder"
+                  onclick="openExternalSpeakingRecorder()"
+                  class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer"
+                >
+                  🎙️ Abrir grabación de Speaking ↗
+                </button>
+              </div>
+
+              <label class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition cursor-pointer" title="Respaldo opcional para adjuntar un archivo de audio">
+                Subir Audio
+                <input
+                  type="file"
+                  id="speaking-audio-file-input"
+                  accept="audio/*"
+                  onchange="handleSpeakingAudioUpload(event)"
+                  class="hidden"
+                />
+              </label>
+              <span id="recording-status" class="text-xs text-slate-600">
+                Sin audio grabado aún (si no grabas ni subes audio, Speaking será 0%).
+              </span>
+            </div>
+
+            <div id="external-url-missing-notice" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950">
+              <strong>Configuración requerida (Admin):</strong> Para abrir la grabación de Speaking fuera de Google Sites sin pantallas en blanco, pega la URL HTTPS de tu página independiente en <strong>Hub de Estudiantes (Admin) → URL Externa HTTPS del Módulo de Speaking</strong>.
+            </div>
+
+            <div id="external-audio-saved-banner" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 font-semibold">
+              ✓ Audio de Speaking recibido y guardado en Google Drive. Ya puedes continuar con tu examen y pulsar «Calcular Nivel».
+            </div>
+
+            <audio id="speaking-audio-preview" controls class="hidden w-full max-w-lg rounded-xl"></audio>
+
+            <!-- Controles exclusivos de administrador para speaking -->
+            <div id="admin-speaking-controls" class="hidden pt-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="speaking-band-select" class="block text-xs font-bold text-slate-700 mb-1">
+                  Puntaje Oral Asignado (Admin)
+                </label>
+                <select
+                  id="speaking-band-select"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800"
+                >
+                  <option value="20">20% — Muy inicial / palabras sueltas</option>
+                  <option value="34" selected>34% — Básico inicial (A1/A2 en construcción)</option>
+                  <option value="55">55% — Intermedio inicial (A2/B1 con pausas)</option>
+                  <option value="75">75% — Intermedio sólido (B1/B2 fluido)</option>
+                  <option value="90">90% — Avanzado (B2+/C1 claro y articulado)</option>
+                </select>
+              </div>
+              <div>
+                <label for="speaking-notes" class="block text-xs font-bold text-slate-700 mb-1">
+                  Observación de Speaking (Admin)
+                </label>
+                <input
+                  type="text"
+                  id="speaking-notes"
+                  placeholder="Ej. Buena idea general, necesita conectar mejor los tiempos verbales."
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones al finalizar el examen -->
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+          <button
+            type="button"
+            onclick="calculateExamAndBuildReport()"
+            class="px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer"
+          >
+            Calcular Nivel y Generar Ficha Consolidada →
+          </button>
+
+          <button
+            type="button"
+            onclick="submitStudentTemplateFinal()"
+            class="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+          >
+            Enviar Evaluación al Administrador
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. FICHA CONSOLIDADA ==================== -->
+    <section id="tab-reporte" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 print-shadow-none space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-800">TALKASY — Reporte Oficial</span>
+            <h2 id="rep-fullname" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">Nuevo Estudiante</h2>
+            <p id="rep-meta" class="text-xs sm:text-sm text-slate-500"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="rep-level-badge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-blue-900 text-white">
+              Nivel Calculado: Pendiente
+            </span>
+            <span id="rep-placement-badge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-200">
+              Colocación Sugerida: Pendiente
+            </span>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="no-print px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer"
+            >
+              Imprimir PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-900">1. Información General</div>
+            <p id="rep-birthdate" class="text-slate-600"></p>
+            <p id="rep-occupation" class="text-slate-600"></p>
+            <p id="rep-profile" class="text-slate-600"></p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-900">2. Horario y Asignación</div>
+            <p id="rep-schedule" class="text-slate-600"></p>
+            <p id="rep-teacher" class="text-slate-600"></p>
+            <p id="rep-drive" class="text-slate-600 break-all"></p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="font-bold text-slate-900">3. Necesidades y Objetivos</div>
+            <div>
+              <span class="text-xs font-semibold text-slate-500">Bloqueos:</span>
+              <ul id="rep-barriers" class="list-disc list-inside text-slate-700 mt-0.5 space-y-0.5"></ul>
+            </div>
+            <div>
+              <span class="text-xs font-semibold text-slate-500">Objetivos:</span>
+              <ul id="rep-goals" class="list-disc list-inside text-slate-700 mt-0.5 space-y-0.5"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="rep-no-exam-notice" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">
+          El examen de nivelación aún no se ha calculado para este registro. Ve a la pestaña <strong>2. Examen de Nivelación (0–C1)</strong> para completarlo.
+        </div>
+
+        <div id="rep-exam-results" class="hidden space-y-5 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+              <div class="text-xs font-bold text-blue-900 uppercase">Comprehension Listening (25%)</div>
+              <div id="rep-score-listening" class="text-2xl font-extrabold text-blue-950 mt-1">0%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+              <div class="text-xs font-bold text-indigo-900 uppercase">Selección Múltiple (25%)</div>
+              <div id="rep-score-mc" class="text-2xl font-extrabold text-indigo-950 mt-1">0%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+              <div class="text-xs font-bold text-emerald-900 uppercase">Speaking (50% con audio)</div>
+              <div id="rep-score-speaking" class="text-2xl font-extrabold text-emerald-950 mt-1">0%</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs sm:text-sm font-bold text-slate-900">Detalle de Speaking</div>
+            <p id="rep-speaking-summary" class="text-xs sm:text-sm text-slate-700"></p>
+            <div id="rep-audio-container" class="hidden space-y-2">
+              <audio id="rep-audio-player" controls class="w-full max-w-lg rounded-xl"></audio>
+              <div id="rep-audio-verify-box" class="hidden flex items-center gap-2 text-xs text-slate-700">
+                <input
+                  type="checkbox"
+                  id="rep-audio-verified-checkbox"
+                  onchange="toggleAudioVerified(this.checked)"
+                  class="rounded border-slate-300"
+                />
+                <label for="rep-audio-verified-checkbox">Audio revisado por administración</label>
+              </div>
+            </div>
+            <p id="rep-audio-unheard-notice" class="hidden text-xs text-slate-500 italic">
+              No se registró audio grabado para este intento.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200">
+              <h4 class="font-bold text-rose-950 mb-2">¿En dónde falló?</h4>
+              <ul id="rep-failures" class="list-disc list-inside text-rose-900 space-y-1"></ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+              <h4 class="font-bold text-emerald-950 mb-2">¿Qué tiene que mejorar?</h4>
+              <ul id="rep-improvements" class="list-disc list-inside text-emerald-900 space-y-1"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
+          <p class="text-xs text-slate-500">
+            Revisa tu ficha consolidada y envíala para que quede registrada en Google Sheets y Google Drive.
+          </p>
+          <button
+            type="button"
+            onclick="submitStudentTemplateFinal()"
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer shrink-0"
+          >
+            Enviar Ficha y Resultados al Administrador
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. HUB DE ESTUDIANTES (ADMIN) ==================== -->
+    <section id="tab-hub" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Hub de Estudiantes y Configuración — TALKASY</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Gestiona estudiantes, carpetas de Google Drive, opciones de ficha y conexión con Google Sheets y Google Apps Script.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="createNewStudentFromHub()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer"
+            >
+              + Nuevo Estudiante
+            </button>
+            <button
+              type="button"
+              onclick="syncFromAppsScript()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+            >
+              Sincronizar desde Sheets
+            </button>
+          </div>
+        </div>
+
+        <!-- Buscador y listado de estudiantes -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h3 class="text-sm font-bold text-blue-950 uppercase tracking-wide">Estudiantes Registrados</h3>
+            <input
+              type="text"
+              id="hub-search-input"
+              oninput="renderStudentsHub()"
+              placeholder="Buscar por nombre, ID o programa..."
+              class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-800 w-full sm:w-72"
+            />
+          </div>
+          <div id="hub-students-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Editor de catálogos -->
+        <div id="admin-catalog-section" class="pt-5 border-t border-slate-200 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-sm font-bold text-blue-950 uppercase tracking-wide">
+              Agregar / Editar Opciones de la Ficha
+            </h3>
+            <button
+              type="button"
+              onclick="pushCatalogsToCloud()"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+            >
+              Guardar Opciones en Google Sheets
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label for="catalog-category-select" class="block text-xs font-bold text-slate-700 mb-1">
+                Categoría
+              </label>
+              <select
+                id="catalog-category-select"
+                onchange="renderCatalogManager()"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"
+              >
+                <option value="programs">Tipo de Programa</option>
+                <option value="intensities">Intensidad Semanal</option>
+                <option value="statuses">Estatus</option>
+                <option value="barriers">¿Por qué no hablas inglés?</option>
+                <option value="goals">Objetivos del Estudiante</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label for="catalog-new-option-input" class="block text-xs font-bold text-slate-700 mb-1">
+                Nueva Opción
+              </label>
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="catalog-new-option-input"
+                  placeholder="Escribe una nueva opción..."
+                  class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm"
+                />
+                <button
+                  type="button"
+                  onclick="addCatalogOption()"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-700 hover:bg-indigo-800 text-white transition cursor-pointer"
+                >
+                  Agregar
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="catalog-items-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Configuración de Google Apps Script, Drive y Sheets -->
+        <div class="pt-5 border-t border-slate-200 space-y-4">
+          <h3 class="text-sm font-bold text-blue-950 uppercase tracking-wide">
+            Conexión con Google Apps Script, Drive y Sheets
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div>
+              <label for="apps-script-url" class="block font-bold text-slate-700 mb-1">
+                URL Web App de Google Apps Script
+              </label>
+              <input
+                type="url"
+                id="apps-script-url"
+                oninput="saveAdminSettings()"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2"
+              />
+            </div>
+
+            <div>
+              <label for="drive-folder-url" class="block font-bold text-slate-700 mb-1">
+                Carpeta Principal en Google Drive (URL o ID)
+              </label>
+              <input
+                type="text"
+                id="drive-folder-url"
+                oninput="saveAdminSettings()"
+                placeholder="https://drive.google.com/drive/folders/..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2"
+              />
+            </div>
+
+            <div>
+              <label for="google-sheet-url" class="block font-bold text-slate-700 mb-1">
+                Hoja de Cálculo de Google Sheets (URL o ID)
+              </label>
+              <input
+                type="text"
+                id="google-sheet-url"
+                oninput="saveAdminSettings()"
+                placeholder="https://docs.google.com/spreadsheets/d/..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2"
+              />
+            </div>
+
+            <div>
+              <label for="public-app-url" class="block font-bold text-slate-700 mb-1">
+                URL Externa HTTPS del Módulo de Speaking (Ej. GitHub Pages)
+              </label>
+              <input
+                type="url"
+                id="public-app-url"
+                oninput="saveAdminSettings()"
+                placeholder="https://tu-usuario.github.io/talkasy/talkasy-nivelacion-ficha.html"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2"
+              />
+            </div>
+
+            <div>
+              <label for="admin-pin-input" class="block font-bold text-slate-700 mb-1">
+                PIN de Administrador
+              </label>
+              <input
+                type="text"
+                id="admin-pin-input"
+                oninput="saveAdminSettings()"
+                placeholder="TALKASY2026"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2"
+              />
+            </div>
+
+            <div class="flex items-center gap-2 pt-6">
+              <input
+                type="checkbox"
+                id="auto-send-webhook"
+                onchange="saveAdminSettings()"
+                checked
+                class="rounded border-slate-300"
+              />
+              <label for="auto-send-webhook" class="font-semibold text-slate-700">
+                Enviar automáticamente a Google Sheets / Drive al calcular o finalizar
+              </label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-blue-300">
+                Plantilla Google Apps Script (doPost / doGet + saveSpeakingAudio)
+              </span>
+              <button
+                type="button"
+                onclick="copyAppsScriptTemplate()"
+                class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer"
+              >
+                Copiar Código Script
+              </button>
+            </div>
+            <pre id="apps-script-code" class="text-[11px] overflow-x-auto text-slate-200 leading-relaxed">function extractGoogleId(urlOrId) {
+  if (!urlOrId) return '';
+  const str = String(urlOrId).trim();
+  const folderMatch = str.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (folderMatch) return folderMatch[1];
+  const sheetMatch = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (sheetMatch) return sheetMatch[1];
+  return /^[a-zA-Z0-9_-]{15,}$/.test(str) ? str : '';
+}
+
+function getTargetSpreadsheet(explicitUrlOrId) {
+  const props = PropertiesService.getScriptProperties();
+  const extracted = extractGoogleId(explicitUrlOrId);
+  const sheetId = extracted || props.getProperty('SHEET_ID') || '';
+  if (extracted) props.setProperty('SHEET_ID', extracted);
+  if (sheetId) return SpreadsheetApp.openById(sheetId);
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  throw new Error('No se encontró una hoja de Google Sheets válida.');
+}
+
+function getTargetParentFolder(explicitUrlOrId) {
+  const props = PropertiesService.getScriptProperties();
+  const extracted = extractGoogleId(explicitUrlOrId);
+  const folderId = extracted || props.getProperty('PARENT_FOLDER_ID') || '';
+  if (extracted) props.setProperty('PARENT_FOLDER_ID', extracted);
+  if (!folderId) return null;
+  return DriveApp.getFolderById(folderId);
+}
+
+function doPost(e) {
+  try {
+    const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const data = JSON.parse(raw);
+
+    const ss = getTargetSpreadsheet(data.googleSheetUrl);
+    const parent = getTargetParentFolder(data.driveFolderUrl);
+
+    if (data.action === 'saveConfig' && data.catalogs) {
+      let cfgSheet = ss.getSheetByName('Configuracion');
+      if (!cfgSheet) cfgSheet = ss.insertSheet('Configuracion');
+      cfgSheet.clear();
+      cfgSheet.getRange(1, 1, 1, 2).setValues([['Clave', 'JSON']]);
+      cfgSheet.getRange(2, 1, 1, 2).setValues([['catalogs', JSON.stringify(data.catalogs)]]);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, savedConfig: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (data.action === 'saveSpeakingAudio') {
+      const sAudio = data.student || {};
+      const aAudio = data.assessment || {};
+      let audioUrlOnly = '';
+      let folderUrlOnly = '';
+
+      if (parent && aAudio.audioDataUrl && aAudio.audioDataUrl.indexOf('base64,') !== -1) {
+        const safeNameOnly = ((sAudio.fullName || 'Estudiante').trim()) + ' - ' + (sAudio.id || 'STU');
+        const existingFoldersOnly = parent.getFoldersByName(safeNameOnly);
+        const folderOnly = existingFoldersOnly.hasNext() ? existingFoldersOnly.next() : parent.createFolder(safeNameOnly);
+        folderUrlOnly = folderOnly.getUrl();
+
+        const partsOnly = aAudio.audioDataUrl.split('base64,');
+        const mimeMatchOnly = partsOnly[0].match(/data:(.*?);/);
+        const mimeOnly = mimeMatchOnly ? mimeMatchOnly[1] : 'audio/webm';
+        let extOnly = 'webm';
+        if (mimeOnly.indexOf('mp4') !== -1 || mimeOnly.indexOf('m4a') !== -1 || mimeOnly.indexOf('aac') !== -1) extOnly = 'm4a';
+        else if (mimeOnly.indexOf('mpeg') !== -1 || mimeOnly.indexOf('mp3') !== -1) extOnly = 'mp3';
+        else if (mimeOnly.indexOf('ogg') !== -1) extOnly = 'ogg';
+        else if (mimeOnly.indexOf('wav') !== -1) extOnly = 'wav';
+
+        const bytesOnly = Utilities.base64Decode(partsOnly[1]);
+        const fileNameOnly = 'speaking_' + (sAudio.id || 'STU') + '_' + new Date().getTime() + '.' + extOnly;
+        const blobOnly = Utilities.newBlob(bytesOnly, mimeOnly, fileNameOnly);
+        const fileOnly = folderOnly.createFile(blobOnly);
+        audioUrlOnly = fileOnly.getUrl();
+
+        const stSheet = ss.getSheetByName('Estudiantes');
+        if (stSheet && sAudio.id) {
+          const vals = stSheet.getDataRange().getValues();
+          for (let r = 1; r < vals.length; r++) {
+            if (String(vals[r][1]).trim() === String(sAudio.id).trim()) {
+              stSheet.getRange(r + 1, 15).setValue(audioUrlOnly);
+              stSheet.getRange(r + 1, 16).setValue(folderUrlOnly);
+              break;
+            }
+          }
+        }
+      }
+
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, folderUrl: folderUrlOnly, audioUrl: audioUrlOnly }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    let sheet = ss.getSheetByName('Estudiantes');
+    const headers = [
+      'Fecha', 'ID', 'Nombre', 'Programa', 'Intensidad', 'Estatus',
+      'DiasSemana', 'CualesDias', 'Hora', 'NivelCalculado', 'ColocacionSugerida',
+      'ListeningPct', 'MultipleChoicePct', 'SpeakingPct', 'AudioDriveUrl', 'CarpetaDriveUrl',
+      'Fallos', 'Mejoras', 'FechaNacimiento', 'Ocupacion', 'PerfilProfesional', 'Profesor',
+      'Bloqueos', 'Objetivos', 'NotasSpeaking'
+    ];
+    if (!sheet) {
+      sheet = ss.insertSheet('Estudiantes');
+      sheet.appendRow(headers);
+    } else if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+    }
+
+    const s = data.student || {};
+    const a = data.assessment || {};
+    let folderUrl = s.driveFolderUrl || '';
+    let audioUrl = a.audioUrl || '';
+
+    if (parent) {
+      const safeName = ((s.fullName || 'Estudiante').trim()) + ' - ' + (s.id || 'STU');
+      const existingFolders = parent.getFoldersByName(safeName);
+      const folder = existingFolders.hasNext() ? existingFolders.next() : parent.createFolder(safeName);
+      folderUrl = folder.getUrl();
+
+      if (a.hasAudio && a.audioDataUrl && a.audioDataUrl.indexOf('base64,') !== -1) {
+        const parts = a.audioDataUrl.split('base64,');
+        const mimeMatch = parts[0].match(/data:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'audio/webm';
+        let ext = 'webm';
+        if (mime.indexOf('mp4') !== -1 || mime.indexOf('m4a') !== -1 || mime.indexOf('aac') !== -1) ext = 'm4a';
+        else if (mime.indexOf('mpeg') !== -1 || mime.indexOf('mp3') !== -1) ext = 'mp3';
+        else if (mime.indexOf('ogg') !== -1) ext = 'ogg';
+        else if (mime.indexOf('wav') !== -1) ext = 'wav';
+
+        const bytes = Utilities.base64Decode(parts[1]);
+        const fileName = 'speaking_' + (s.id || 'STU') + '_' + new Date().getTime() + '.' + ext;
+        const blob = Utilities.newBlob(bytes, mime, fileName);
+        const file = folder.createFile(blob);
+        audioUrl = file.getUrl();
+      }
+    }
+
+    const barriersList = (s.barriers || []).concat(s.barrierOther ? ['Otro: ' + s.barrierOther] : []);
+    const goalsList = (s.goals || []).concat(s.goalOther ? ['Otro: ' + s.goalOther] : []);
+
+    const rowValues = [
+      new Date().toISOString(),
+      s.id || '',
+      s.fullName || '',
+      s.program || '',
+      s.intensity || '',
+      s.status || '',
+      s.daysCount || '',
+      s.daysList || '',
+      s.scheduleTime || '',
+      a.calculatedLevel || '',
+      a.placementLevel || '',
+      a.listeningScore ?? 0,
+      a.mcScore ?? 0,
+      a.speakingScore ?? 0,
+      audioUrl,
+      folderUrl,
+      (a.failures || []).join(' | '),
+      (a.improvements || []).join(' | '),
+      s.birthDate || '',
+      s.occupation || '',
+      s.profile || '',
+      s.teacher || '',
+      barriersList.join(' | '),
+      goalsList.join(' | '),
+      a.speakingNotes || ''
+    ];
+
+    const allValues = sheet.getDataRange().getValues();
+    let targetRow = -1;
+    for (let i = 1; i < allValues.length; i++) {
+      if (String(allValues[i][1]).trim() === String(s.id || '').trim() && s.id) {
+        targetRow = i + 1;
+        if (!audioUrl && allValues[i][14]) rowValues[14] = allValues[i][14];
+        if (!folderUrl && allValues[i][15]) rowValues[15] = allValues[i][15];
+        break;
+      }
+    }
+
+    if (targetRow > 0) {
+      sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
+    } else {
+      sheet.appendRow(rowValues);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, folderUrl: rowValues[15], audioUrl: rowValues[14] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  try {
+    const paramSheetId = e && e.parameter && e.parameter.sheetId ? e.parameter.sheetId : '';
+    const ss = getTargetSpreadsheet(paramSheetId);
+
+    const sheet = ss.getSheetByName('Estudiantes');
+    const rows = sheet ? sheet.getDataRange().getValues() : [];
+
+    let catalogs = null;
+    const cfgSheet = ss.getSheetByName('Configuracion');
+    if (cfgSheet && cfgSheet.getLastRow() >= 2) {
+      const rawJson = cfgSheet.getRange(2, 2).getValue();
+      if (rawJson) catalogs = JSON.parse(rawJson);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, rows: rows, catalogs: catalogs }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de PIN para Modo Administrador -->
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">Acceso Modo Administrador</h3>
+        <p class="text-xs text-slate-500 mt-1">Ingresa el PIN de administración para desbloquear el Hub y la configuración.</p>
+      </div>
+      <input
+        type="password"
+        id="admin-pin-entry"
+        onkeydown="if (event.key === 'Enter') verifyAdminPin()"
+        placeholder="PIN de administrador"
+        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+      />
+      <p id="admin-pin-error" class="hidden text-xs font-semibold text-rose-600">PIN incorrecto. Intenta nuevamente.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onclick="closeAdminModal()"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onclick="verifyAdminPin()"
+          class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer"
+        >
+          Desbloquear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica completa de la aplicación -->
+  <script>
+    const STORAGE_KEY = 'talkasy_nivelacion_state_v1';
+
+    const APPS_SCRIPT_DEFAULT_CONFIG = {
+      appsScriptUrl: 'https://script.google.com/macros/s/AKfycbwLQh7TxKhBcgrNkrbngV6rRrCXuD5LuliiOWvzax2ac_Kugt4svLwzqMWGlS7cJwK2/exec',
+      driveFolderUrl: '',
+      googleSheetUrl: '',
+      publicAppUrl: '',
+      adminPin: 'TALKASY2026',
+      autoSendWebhook: true
+    };
+
+    const DEFAULT_CATALOGS = {
+      programs: [
+        'Programa Privado',
+        'Programa Privado + Talkasy Speak',
+        'Talkasy Speak',
+        'Fluency desde cero',
+        'Inglés para Call Center',
+        'Domingo Grupal'
+      ],
+      intensities: [
+        '1 Clase / Semana',
+        '2 Clases / Semana',
+        '3 Clases / Semana',
+        '4 Clases / Semana',
+        '5 Clases / Semana',
+        '6 Clases / Semana',
+        '7 Clases / Semana'
+      ],
+      statuses: [
+        'Activo',
+        'Completado',
+        'Inactivo',
+        'Pausado'
+      ],
+      barriers: [
+        'Falta de tiempo por trabajo o estudios',
+        'Miedo a equivocarme al hablar',
+        'No tengo con quién practicar conversaciones reales',
+        'Dificultad con gramática o pronunciación',
+        'Falta de constancia en la práctica'
+      ],
+      goals: [
+        'Desarrollo profesional',
+        'Viajes y turismo',
+        'Educación y estudios',
+        'Superación y desarrollo personal',
+        'Inglés laboral / Call Center'
+      ]
+    };
+
+    const SUBLEVELS = [
+      '0 / Pre-A1',
+      'A1.1',
+      'A1.2',
+      'A1.3',
+      'A2.1',
+      'A2.2',
+      'B1.1',
+      'B1.2',
+      'B2.1',
+      'B2.2',
+      'C1'
+    ];
+
+    const LISTENING_QUESTIONS = [
+      {
+        id: 'L1',
+        levelTag: 'A1',
+        topic: 'Personal Details & Location',
+        script: 'Hi, my name is Sofía. I used to live in Lima and briefly visited Madrid, but now I live in Santo Domingo and study English.',
+        prompt: 'Where does Sofía live now?',
+        options: ['Lima', 'Madrid', 'Santo Domingo'],
+        correct: 2
+      },
+      {
+        id: 'L2',
+        levelTag: 'A1',
+        topic: 'Daily Routine & Time',
+        script: 'I usually wake up at 6:30 AM on weekdays, though on Saturdays I sleep until 9:00 AM and drink black coffee.',
+        prompt: 'What time does Sofía usually wake up on weekdays?',
+        options: ['6:30 AM', '9:00 AM', '7:30 AM'],
+        correct: 0
+      },
+      {
+        id: 'L3',
+        levelTag: 'A1',
+        topic: 'Work & Occupation',
+        script: 'David works as a graphic designer at a local agency, even though he studied accounting in college.',
+        prompt: "What is David's current job?",
+        options: ['Accountant', 'Graphic designer', 'English teacher'],
+        correct: 1
+      },
+      {
+        id: 'L4',
+        levelTag: 'A2',
+        topic: 'Plans & Schedule Changes',
+        script: "We planned to meet at the coffee shop at four o'clock, but traffic is heavy, so let's meet at five at the train station instead.",
+        prompt: 'Where and when will they meet now?',
+        options: [
+          'At the coffee shop at 4:00',
+          'At the train station at 5:00',
+          'At the train station at 4:00'
+        ],
+        correct: 1
+      },
+      {
+        id: 'L5',
+        levelTag: 'A2',
+        topic: 'Shopping & Preferences',
+        script: 'The blue jacket was cheaper than the black one, yet Clara bought the brown coat because it was warmer for winter.',
+        prompt: 'Why did Clara choose the brown coat?',
+        options: [
+          'It was the cheapest option',
+          'It was warmer for winter',
+          'She preferred the color blue'
+        ],
+        correct: 1
+      },
+      {
+        id: 'L6',
+        levelTag: 'A2',
+        topic: 'Past Experience',
+        script: 'Last month Daniel went to Boston for a conference, although he originally wanted to visit Chicago.',
+        prompt: 'Which city did Daniel visit last month?',
+        options: ['Chicago', 'Boston', 'New York'],
+        correct: 1
+      },
+      {
+        id: 'L7',
+        levelTag: 'B1',
+        topic: 'Workplace Problem Solving',
+        script: 'Our afternoon call queue got backed up after a software update, so we prioritized urgent customer tickets first and resolved the delay in an hour.',
+        prompt: 'How did the team handle the delay?',
+        options: [
+          'They closed the support line for the day',
+          'They prioritized urgent tickets first',
+          'They waited until the next morning'
+        ],
+        correct: 1
+      },
+      {
+        id: 'L8',
+        levelTag: 'B1',
+        topic: 'Conditions & Habits',
+        script: 'Unless I set two alarms on my phone, I tend to hit snooze and rush through breakfast.',
+        prompt: 'What happens if the speaker does not set two alarms?',
+        options: [
+          'They skip work completely',
+          'They often snooze and rush breakfast',
+          'They wake up an hour early'
+        ],
+        correct: 1
+      },
+      {
+        id: 'L9',
+        levelTag: 'B2',
+        topic: 'Opinion & Contrast',
+        script: 'While short daily speaking practice feels demanding at first, consistent ten-minute sessions build confidence far better than cramming once a week.',
+        prompt: 'What point does the speaker make about practice?',
+        options: [
+          'Weekly cramming is more effective',
+          'Short daily sessions build confidence better',
+          'Speaking practice should wait until later'
+        ],
+        correct: 1
+      },
+      {
+        id: 'L10',
+        levelTag: 'C1',
+        topic: 'Nuance & Implication',
+        script: 'The proposal looks impressive on paper, yet without clear milestones and accountability, execution will likely stall once initial enthusiasm fades.',
+        prompt: "What is the speaker's main concern about the proposal?",
+        options: [
+          'The budget is set too high',
+          'Execution may stall without clear milestones',
+          'The team lacks interest at the start'
+        ],
+        correct: 1
+      }
+    ];
+
+    const MC_QUESTIONS = [
+      {
+        id: 'M1',
+        levelTag: 'A1',
+        topic: 'Verb To Be',
+        question: "____ you ready for today's conversation class?",
+        options: ['Is', 'Are', 'Am'],
+        correct: 1
+      },
+      {
+        id: 'M2',
+        levelTag: 'A1',
+        topic: 'Simple Present',
+        question: 'She ____ English every evening after work.',
+        options: ['study', 'studies', 'studying'],
+        correct: 1
+      },
+      {
+        id: 'M3',
+        levelTag: 'A2',
+        topic: 'Simple Past',
+        question: 'We ____ to the new client presentation yesterday morning.',
+        options: ['go', 'gone', 'went'],
+        correct: 2
+      },
+      {
+        id: 'M4',
+        levelTag: 'A2',
+        topic: 'Countable / Uncountable',
+        question: "I don't have ____ time left before the meeting starts.",
+        options: ['much', 'many', 'few'],
+        correct: 0
+      },
+      {
+        id: 'M5',
+        levelTag: 'A2',
+        topic: 'Present Continuous vs Present',
+        question: 'Listen! Someone ____ at the front door.',
+        options: ['knocks', 'is knocking', 'knocked'],
+        correct: 1
+      },
+      {
+        id: 'M6',
+        levelTag: 'B1',
+        topic: 'Present Perfect',
+        question: 'Have you ever ____ a live presentation in English?',
+        options: ['give', 'gave', 'given'],
+        correct: 2
+      },
+      {
+        id: 'M7',
+        levelTag: 'B1',
+        topic: 'Comparatives & Modals',
+        question: 'You ____ interrupt the speaker while they are explaining.',
+        options: ["shouldn't", "don't have", "aren't"],
+        correct: 0
+      },
+      {
+        id: 'M8',
+        levelTag: 'B1',
+        topic: 'First Conditional',
+        question: 'If we ____ earlier tomorrow, we will avoid heavy traffic.',
+        options: ['leave', 'left', 'will leave'],
+        correct: 0
+      },
+      {
+        id: 'M9',
+        levelTag: 'B2',
+        topic: 'Second Conditional / Hypothetical',
+        question: 'If I ____ more flexible hours, I would join the morning speaking group.',
+        options: ['have', 'had', 'would have'],
+        correct: 1
+      },
+      {
+        id: 'M10',
+        levelTag: 'C1',
+        topic: 'Contrast Connectors & Inversion',
+        question: '____ the tight deadline, the team delivered the project ahead of schedule.',
+        options: ['Although', 'Despite', 'However'],
+        correct: 1
+      }
+    ];
+
+    let appState = {
+      catalogs: JSON.parse(JSON.stringify(DEFAULT_CATALOGS)),
+      students: [],
+      currentStudentId: null,
+      settings: { ...APPS_SCRIPT_DEFAULT_CONFIG }
+    };
+
+    let isAdminUnlocked = false;
+    let isStudentView = true;
+    let listeningAnswers = {};
+    let mcAnswers = {};
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recordingTimerInterval = null;
+    let recordingSeconds = 0;
+    let currentAudioDataUrl = '';
+    let availableVoices = [];
+    let toastTimeout = null;
+
+    // Estado del modo independiente de Speaking (?view=speaking)
+    let saContext = { studentId: '', studentName: '', scriptUrl: '', driveFolder: '', sheetUrl: '' };
+    let saRecorder = null;
+    let saChunks = [];
+    let saTimerId = null;
+    let saSeconds = 0;
+    let saAudioDataUrl = '';
+
+    function showToast(message) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 4200);
+    }
+
+    function createStudentId() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `STU-${rand}`;
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignorar restricción de almacenamiento local
+      }
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.catalogs) {
+              appState.catalogs = {
+                ...JSON.parse(JSON.stringify(DEFAULT_CATALOGS)),
+                ...parsed.catalogs
+              };
+            }
+            if (Array.isArray(parsed.students)) {
+              appState.students = parsed.students;
+            }
+            if (parsed.currentStudentId) {
+              appState.currentStudentId = parsed.currentStudentId;
+            }
+            if (parsed.settings) {
+              appState.settings = {
+                ...APPS_SCRIPT_DEFAULT_CONFIG,
+                ...parsed.settings,
+                appsScriptUrl: parsed.settings.appsScriptUrl || APPS_SCRIPT_DEFAULT_CONFIG.appsScriptUrl,
+                driveFolderUrl: parsed.settings.driveFolderUrl || APPS_SCRIPT_DEFAULT_CONFIG.driveFolderUrl,
+                googleSheetUrl: parsed.settings.googleSheetUrl || APPS_SCRIPT_DEFAULT_CONFIG.googleSheetUrl,
+                publicAppUrl: parsed.settings.publicAppUrl || APPS_SCRIPT_DEFAULT_CONFIG.publicAppUrl
+              };
+            }
+          }
+        }
+      } catch (err) {
+        // Usar configuración inicial ante error
+      }
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const cfgParam = params.get('cfg');
+        if (cfgParam) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(cfgParam))));
+          if (decoded.u && !appState.settings.appsScriptUrl) appState.settings.appsScriptUrl = decoded.u;
+          if (decoded.d && !appState.settings.driveFolderUrl) appState.settings.driveFolderUrl = decoded.d;
+          if (decoded.s && !appState.settings.googleSheetUrl) appState.settings.googleSheetUrl = decoded.s;
+        }
+      } catch (err) {
+        // Ignorar parámetro cfg inválido
+      }
+    }
+
+    function ensureInitialStudent() {
+      if (!Array.isArray(appState.students) || appState.students.length === 0) {
+        const initial = {
+          id: createStudentId(),
+          fullName: '',
+          birthDate: '',
+          occupation: '',
+          profile: '',
+          program: appState.catalogs.programs[0] || 'Programa Privado',
+          intensity: appState.catalogs.intensities[0] || '1 Clase / Semana',
+          status: appState.catalogs.statuses[0] || 'Activo',
+          daysCount: '',
+          daysList: '',
+          scheduleTime: '',
+          teacher: '',
+          barriers: [],
+          barrierOther: '',
+          goals: [],
+          goalOther: '',
+          assessment: null,
+          updatedAt: new Date().toISOString()
+        };
+        appState.students = [initial];
+        appState.currentStudentId = initial.id;
+      } else if (!appState.currentStudentId || !appState.students.some((s) => s.id === appState.currentStudentId)) {
+        appState.currentStudentId = appState.students[0].id;
+      }
+    }
+
+    function getCurrentStudent() {
+      ensureInitialStudent();
+      return appState.students.find((s) => s.id === appState.currentStudentId) || appState.students[0];
+    }
+
+    function populateSelects() {
+      const fillSelect = (id, options) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const currentVal = sel.value;
+        sel.innerHTML = (options || [])
+          .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
+          .join('');
+        if (currentVal && (options || []).includes(currentVal)) {
+          sel.value = currentVal;
+        }
+      };
+
+      fillSelect('field-program', appState.catalogs.programs);
+      fillSelect('field-intensity', appState.catalogs.intensities);
+      fillSelect('field-status', appState.catalogs.statuses);
+    }
+
+    function renderCheckboxGroup(containerId, items, selectedList, groupType) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const chosen = Array.isArray(selectedList) ? selectedList : [];
+      container.innerHTML = (items || [])
+        .map((label) => {
+          const checked = chosen.includes(label) ? 'checked' : '';
+          return `
+            <label class="flex items-start gap-2.5 cursor-pointer text-slate-700 hover:text-slate-900">
+              <input
+                type="checkbox"
+                data-group="${groupType}"
+                value="${escapeHtml(label)}"
+                ${checked}
+                onchange="syncFormToCurrentStudent()"
+                class="mt-0.5 rounded border-slate-300 text-blue-900 focus:ring-blue-600"
+              />
+              <span>${escapeHtml(label)}</span>
+            </label>
+          `;
+        })
+        .join('');
+    }
+
+    function loadStudentToForm(st) {
+      if (!st) return;
+      populateSelects();
+
+      const idLabel = document.getElementById('current-student-id-label');
+      if (idLabel) idLabel.textContent = st.id || 'STU-NEW';
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || '';
+      };
+
+      if (st.program && !appState.catalogs.programs.includes(st.program)) {
+        appState.catalogs.programs.push(st.program);
+        populateSelects();
+      }
+      if (st.intensity && !appState.catalogs.intensities.includes(st.intensity)) {
+        appState.catalogs.intensities.push(st.intensity);
+        populateSelects();
+      }
+      if (st.status && !appState.catalogs.statuses.includes(st.status)) {
+        appState.catalogs.statuses.push(st.status);
+        populateSelects();
+      }
+
+      setVal('field-program', st.program || appState.catalogs.programs[0]);
+      setVal('field-intensity', st.intensity || appState.catalogs.intensities[0]);
+      setVal('field-status', st.status || appState.catalogs.statuses[0]);
+      setVal('field-fullname', st.fullName);
+      setVal('field-birthdate', st.birthDate);
+      setVal('field-occupation', st.occupation);
+      setVal('field-profile', st.profile);
+      setVal('field-barrier-other', st.barrierOther);
+      setVal('field-goal-other', st.goalOther);
+      setVal('field-days-count', st.daysCount);
+      setVal('field-days-list', st.daysList);
+      setVal('field-schedule-time', st.scheduleTime);
+      setVal('field-teacher', st.teacher);
+
+      renderCheckboxGroup('barriers-checkbox-list', appState.catalogs.barriers, st.barriers, 'barrier');
+      renderCheckboxGroup('goals-checkbox-list', appState.catalogs.goals, st.goals, 'goal');
+
+      listeningAnswers = {};
+      mcAnswers = {};
+      currentAudioDataUrl = '';
+
+      if (st.assessment) {
+        (st.assessment.listeningDetails || []).forEach((d) => {
+          if (d.selectedIndex !== null && d.selectedIndex !== undefined) {
+            listeningAnswers[d.id] = d.selectedIndex;
+          }
+        });
+        (st.assessment.mcDetails || []).forEach((d) => {
+          if (d.selectedIndex !== null && d.selectedIndex !== undefined) {
+            mcAnswers[d.id] = d.selectedIndex;
+          }
+        });
+        currentAudioDataUrl = st.assessment.audioDataUrl || '';
+        const bandSel = document.getElementById('speaking-band-select');
+        if (bandSel && st.assessment.speakingScore > 0) {
+          bandSel.value = String(st.assessment.speakingScore);
+        }
+        const notesInput = document.getElementById('speaking-notes');
+        if (notesInput) {
+          notesInput.value = st.assessment.speakingNotes || '';
+        }
+      }
+
+      const audioPreview = document.getElementById('speaking-audio-preview');
+      const recStatus = document.getElementById('recording-status');
+      const existingSrc = currentAudioDataUrl || (st.assessment && st.assessment.audioUrl) || '';
+      if (audioPreview && existingSrc) {
+        audioPreview.src = existingSrc;
+        audioPreview.classList.remove('hidden');
+        if (recStatus) recStatus.textContent = 'Audio cargado para este estudiante.';
+      } else if (audioPreview) {
+        audioPreview.pause();
+        audioPreview.removeAttribute('src');
+        audioPreview.classList.add('hidden');
+        if (recStatus) recStatus.textContent = 'Sin audio grabado aún (si no grabas ni subes audio, Speaking será 0%).';
+      }
+
+      updateIframeMicNotice();
+      renderExamQuestions();
+      renderConsolidatedReport();
+    }
+
+    function syncFormToCurrentStudent() {
+      const st = getCurrentStudent();
+      if (!st) return;
+
+      st.program = document.getElementById('field-program')?.value || st.program;
+      st.intensity = document.getElementById('field-intensity')?.value || st.intensity;
+      st.status = document.getElementById('field-status')?.value || st.status;
+      st.fullName = (document.getElementById('field-fullname')?.value || '').trim();
+      st.birthDate = document.getElementById('field-birthdate')?.value || '';
+      st.occupation = (document.getElementById('field-occupation')?.value || '').trim();
+      st.profile = (document.getElementById('field-profile')?.value || '').trim();
+      st.barrierOther = (document.getElementById('field-barrier-other')?.value || '').trim();
+      st.goalOther = (document.getElementById('field-goal-other')?.value || '').trim();
+      st.daysCount = (document.getElementById('field-days-count')?.value || '').trim();
+      st.daysList = (document.getElementById('field-days-list')?.value || '').trim();
+      st.scheduleTime = (document.getElementById('field-schedule-time')?.value || '').trim();
+      st.teacher = (document.getElementById('field-teacher')?.value || '').trim();
+
+      st.barriers = Array.from(document.querySelectorAll('input[data-group="barrier"]:checked')).map((el) => el.value);
+      st.goals = Array.from(document.querySelectorAll('input[data-group="goal"]:checked')).map((el) => el.value);
+      st.updatedAt = new Date().toISOString();
+
+      persistState();
+    }
+
+    function isEmbeddedInIframe() {
+      try {
+        return window.self !== window.top;
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function updateIframeMicNotice() {
+      const embedded = isEmbeddedInIframe();
+      const directControls = document.getElementById('direct-record-controls');
+      const externalControls = document.getElementById('external-record-controls');
+      if (directControls) directControls.classList.toggle('hidden', embedded);
+      if (externalControls) externalControls.classList.toggle('hidden', !embedded);
+    }
+
+    function openExternalSpeakingRecorder() {
+      syncFormToCurrentStudent();
+      const st = getCurrentStudent();
+      const missingNotice = document.getElementById('external-url-missing-notice');
+      let baseUrl = (appState.settings.publicAppUrl || '').trim();
+
+      if (!baseUrl && !isEmbeddedInIframe() && /^https?:\/\//i.test(window.location.href)) {
+        baseUrl = window.location.origin + window.location.pathname;
+      }
+
+      if (!baseUrl || !/^https:\/\//i.test(baseUrl)) {
+        if (missingNotice) missingNotice.classList.remove('hidden');
+        showToast('Configura primero la URL Externa HTTPS del Módulo de Speaking en el Hub Admin.');
+        return;
+      }
+
+      if (missingNotice) missingNotice.classList.add('hidden');
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const query = new URLSearchParams({
+        view: 'speaking',
+        studentId: st.id || 'STU-NEW',
+        studentName: st.fullName || 'Estudiante TALKASY',
+        scriptUrl: appState.settings.appsScriptUrl || '',
+        driveFolder: appState.settings.driveFolderUrl || '',
+        sheetUrl: appState.settings.googleSheetUrl || ''
+      });
+
+      const targetUrl = `${baseUrl}${sep}${query.toString()}`;
+      const win = window.open(targetUrl, '_blank');
+      if (!win) {
+        showToast('Permite las ventanas emergentes en tu navegador para abrir la grabación de Speaking.');
+      } else {
+        showToast('Abriendo grabación de Speaking en pestaña independiente. Tu progreso en esta ficha se mantiene intacto.');
+      }
+    }
+
+    window.addEventListener('message', (event) => {
+      const payload = event && event.data;
+      if (!payload) return;
+
+      if (payload.type === 'TALKASY_SPEAKING_SAVED' || payload.type === 'TALKASY_SPEAKING_AUDIO') {
+        const st = getCurrentStudent();
+        if (payload.dataUrl) {
+          setAudioDataUrl(
+            payload.dataUrl,
+            'Audio de Speaking guardado en Google Drive y vinculado a tu examen (50% Speaking).'
+          );
+        }
+        if (st) {
+          if (payload.folderUrl) st.driveFolderUrl = payload.folderUrl;
+          if (!st.assessment) {
+            st.assessment = {
+              listeningScore: 0,
+              mcScore: 0,
+              speakingScore: 34,
+              weightedScore: 17,
+              calculatedLevel: 'Pendiente',
+              placementLevel: 'Pendiente',
+              hasAudio: true,
+              audioDataUrl: payload.dataUrl || '',
+              audioUrl: payload.audioUrl || '',
+              audioVerified: true,
+              speakingNotes: 'Audio grabado en módulo externo y guardado en Google Drive.',
+              listeningDetails: [],
+              mcDetails: [],
+              failures: [],
+              improvements: []
+            };
+          } else {
+            st.assessment.hasAudio = true;
+            if (payload.dataUrl) st.assessment.audioDataUrl = payload.dataUrl;
+            if (payload.audioUrl) st.assessment.audioUrl = payload.audioUrl;
+          }
+          persistState();
+        }
+        const savedBanner = document.getElementById('external-audio-saved-banner');
+        if (savedBanner) savedBanner.classList.remove('hidden');
+        showToast('¡Audio de Speaking recibido y guardado en Google Drive!');
+      }
+    });
+
+    // ==================== MÓDULO INDEPENDIENTE DE SPEAKING (?view=speaking) ====================
+    function initStandaloneSpeakingMode(params) {
+      saContext = {
+        studentId: (params.get('studentId') || 'STU-NEW').trim(),
+        studentName: (params.get('studentName') || 'Estudiante TALKASY').trim(),
+        scriptUrl: (params.get('scriptUrl') || appState.settings.appsScriptUrl || APPS_SCRIPT_DEFAULT_CONFIG.appsScriptUrl || '').trim(),
+        driveFolder: (params.get('driveFolder') || appState.settings.driveFolderUrl || '').trim(),
+        sheetUrl: (params.get('sheetUrl') || appState.settings.googleSheetUrl || '').trim()
+      };
+
+      document.getElementById('main-app-header')?.classList.add('hidden');
+      document.getElementById('main-app-nav')?.classList.add('hidden');
+      document.getElementById('main-app-main')?.classList.add('hidden');
+      document.getElementById('standalone-speaking-view')?.classList.remove('hidden');
+
+      const badge = document.getElementById('sa-student-badge');
+      if (badge) {
+        badge.textContent = `${saContext.studentName} (${saContext.studentId})`;
+      }
+    }
+
+    function updateStandaloneTimer() {
+      const m = String(Math.floor(saSeconds / 60)).padStart(2, '0');
+      const s = String(saSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('sa-timer');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+
+    async function standaloneStartRecording() {
+      const statusEl = document.getElementById('sa-status');
+      const recBtn = document.getElementById('sa-btn-record');
+      const stopBtn = document.getElementById('sa-btn-stop');
+      const sendBtn = document.getElementById('sa-btn-send');
+      const successBox = document.getElementById('sa-success-box');
+
+      if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        if (statusEl) statusEl.textContent = 'El micrófono requiere una página HTTPS segura.';
+        return;
+      }
+
+      if (typeof MediaRecorder === 'undefined') {
+        if (statusEl) statusEl.textContent = 'Este navegador no soporta grabación de audio directa.';
+        return;
+      }
+
+      try {
+        const stream = await requestMicrophoneStream();
+        saChunks = [];
+        const mimeType = pickSupportedAudioMimeType();
+        saRecorder = createOptimizedMediaRecorder(stream, mimeType);
+
+        saRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) saChunks.push(ev.data);
+        };
+
+        saRecorder.onerror = () => {
+          clearInterval(saTimerId);
+          stream.getTracks().forEach((t) => t.stop());
+          if (recBtn) recBtn.disabled = false;
+          if (stopBtn) stopBtn.disabled = true;
+          if (statusEl) statusEl.textContent = 'Error durante la grabación. Intenta nuevamente.';
+        };
+
+        saRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const finalMime = saRecorder.mimeType || mimeType || 'audio/webm';
+          const blob = new Blob(saChunks, { type: finalMime });
+          if (!blob.size) {
+            if (statusEl) statusEl.textContent = 'No se detectó sonido. Pulsa «Iniciar Grabación» e intenta nuevamente.';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            saAudioDataUrl = String(reader.result || '');
+            const preview = document.getElementById('sa-audio-preview');
+            if (preview && saAudioDataUrl) {
+              preview.src = saAudioDataUrl;
+              preview.classList.remove('hidden');
+            }
+            if (sendBtn) sendBtn.disabled = false;
+            if (statusEl) statusEl.textContent = 'Audio grabado. Escúchalo y pulsa «Guardar y Enviar Audio de Speaking» o «Repetir Grabación».';
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        if (successBox) successBox.classList.add('hidden');
+        saSeconds = 0;
+        updateStandaloneTimer();
+        clearInterval(saTimerId);
+        saTimerId = setInterval(() => {
+          saSeconds += 1;
+          updateStandaloneTimer();
+        }, 1000);
+
+        saRecorder.start(250);
+        if (recBtn) recBtn.disabled = true;
+        if (stopBtn) stopBtn.disabled = false;
+        if (sendBtn) sendBtn.disabled = true;
+        if (statusEl) statusEl.textContent = 'Grabando tu respuesta en inglés...';
+      } catch (err) {
+        clearInterval(saTimerId);
+        if (recBtn) recBtn.disabled = false;
+        if (stopBtn) stopBtn.disabled = true;
+        let reason = 'Revisa los permisos de micrófono de tu navegador.';
+        if (err && err.name === 'NotAllowedError') {
+          reason = 'Permiso de micrófono denegado. Haz clic en el icono junto a la URL, permite el micrófono y vuelve a intentar.';
+        } else if (err && err.name === 'NotFoundError') {
+          reason = 'No se encontró un micrófono disponible en este dispositivo.';
+        } else if (err && err.name === 'NotReadableError') {
+          reason = 'El micrófono está ocupado por otra aplicación.';
+        }
+        if (statusEl) statusEl.textContent = reason;
+      }
+    }
+
+    function standaloneStopRecording() {
+      clearInterval(saTimerId);
+      const recBtn = document.getElementById('sa-btn-record');
+      const stopBtn = document.getElementById('sa-btn-stop');
+      if (recBtn) recBtn.disabled = false;
+      if (stopBtn) stopBtn.disabled = true;
+      if (saRecorder && saRecorder.state !== 'inactive') {
+        saRecorder.stop();
+      }
+    }
+
+    function standaloneResetRecording() {
+      if (saRecorder && saRecorder.state !== 'inactive') {
+        standaloneStopRecording();
+      }
+      saSeconds = 0;
+      updateStandaloneTimer();
+      saAudioDataUrl = '';
+      const preview = document.getElementById('sa-audio-preview');
+      if (preview) {
+        preview.pause();
+        preview.removeAttribute('src');
+        preview.classList.add('hidden');
+      }
+      const sendBtn = document.getElementById('sa-btn-send');
+      if (sendBtn) sendBtn.disabled = true;
+      const successBox = document.getElementById('sa-success-box');
+      if (successBox) successBox.classList.add('hidden');
+      const statusEl = document.getElementById('sa-status');
+      if (statusEl) statusEl.textContent = 'Grabación reiniciada. Pulsa «Iniciar Grabación» para grabar de nuevo.';
+    }
+
+    async function standaloneSendAudio() {
+      const statusEl = document.getElementById('sa-status');
+      const sendBtn = document.getElementById('sa-btn-send');
+      const successBox = document.getElementById('sa-success-box');
+
+      if (!saAudioDataUrl) {
+        if (statusEl) statusEl.textContent = 'Primero graba tu audio antes de enviar.';
+        return;
+      }
+      if (!saContext.scriptUrl) {
+        if (statusEl) statusEl.textContent = 'No se encontró la URL de Google Apps Script para guardar el audio.';
+        return;
+      }
+
+      if (sendBtn) sendBtn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Enviando tu audio a Google Drive... por favor espera unos segundos.';
+
+      const bodyStr = JSON.stringify({
+        action: 'saveSpeakingAudio',
+        student: {
+          id: saContext.studentId,
+          fullName: saContext.studentName
+        },
+        assessment: {
+          hasAudio: true,
+          audioDataUrl: saAudioDataUrl
+        },
+        driveFolderUrl: saContext.driveFolder,
+        googleSheetUrl: saContext.sheetUrl
+      });
+
+      const notifyOpener = (audioUrl, folderUrl) => {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(
+            {
+              type: 'TALKASY_SPEAKING_SAVED',
+              studentId: saContext.studentId,
+              dataUrl: saAudioDataUrl,
+              audioUrl: audioUrl || '',
+              folderUrl: folderUrl || ''
+            },
+            '*'
+          );
+        }
+      };
+
+      try {
+        const res = await fetch(saContext.scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          notifyOpener(data.audioUrl, data.folderUrl);
+          if (statusEl) statusEl.textContent = 'Audio enviado y confirmado en Google Drive.';
+          if (successBox) successBox.classList.remove('hidden');
+        } else {
+          if (sendBtn) sendBtn.disabled = false;
+          if (statusEl) statusEl.textContent = 'Error de Google Apps Script: ' + ((data && data.error) || 'Verifica permisos del Web App.');
+        }
+      } catch (err) {
+        try {
+          await fetch(saContext.scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          });
+          notifyOpener('', '');
+          if (statusEl) statusEl.textContent = 'Audio enviado a Google Drive.';
+          if (successBox) successBox.classList.remove('hidden');
+        } catch (err2) {
+          if (sendBtn) sendBtn.disabled = false;
+          if (statusEl) statusEl.textContent = 'No se pudo conectar con Google Apps Script. Intenta nuevamente.';
+        }
+      }
+    }
+
+    function standaloneReturnToExam() {
+      if (window.opener && !window.opener.closed) {
+        window.close();
+      } else {
+        const statusEl = document.getElementById('sa-status');
+        if (statusEl) {
+          statusEl.textContent = 'Puedes cerrar esta pestaña manualmente y volver a la pestaña de tu examen en Google Sites.';
+        }
+      }
+    }
+
+    // ==================== GRABACIÓN DIRECTA (FUERA DE GOOGLE SITES) ====================
+    function createOptimizedMediaRecorder(stream, mimeType) {
+      const options = { audioBitsPerSecond: 32000 };
+      if (mimeType) options.mimeType = mimeType;
+      try {
+        return new MediaRecorder(stream, options);
+      } catch (e1) {
+        try {
+          return mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        } catch (e2) {
+          return new MediaRecorder(stream);
+        }
+      }
+    }
+
+    function resetSpeakingRecording() {
+      const statusEl = document.getElementById('recording-status');
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        stopSpeakingRecording();
+      }
+      recordingSeconds = 0;
+      updateTimerLabel();
+      const hasPreviousAudio = Boolean(currentAudioDataUrl);
+      if (statusEl) {
+        statusEl.textContent = hasPreviousAudio
+          ? 'Audio anterior conservado hasta completar la nueva grabación. Pulsa "Grabar Audio" para iniciar.'
+          : 'Listo para grabar tu respuesta oral en inglés.';
+      }
+      showToast('Listo para grabar de nuevo.');
+    }
+
+    async function startSpeakingRecording() {
+      const statusEl = document.getElementById('recording-status');
+      const startBtn = document.getElementById('btn-start-record');
+      const stopBtn = document.getElementById('btn-stop-record');
+
+      if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        const msg = 'El micrófono requiere HTTPS. Puedes usar "Subir Audio" mientras tanto.';
+        if (statusEl) statusEl.textContent = msg;
+        showToast(msg);
+        return;
+      }
+
+      if (typeof MediaRecorder === 'undefined') {
+        const msg = 'Este navegador no soporta grabación directa. Usa "Subir Audio".';
+        if (statusEl) statusEl.textContent = msg;
+        showToast(msg);
+        return;
+      }
+
+      try {
+        const stream = await requestMicrophoneStream();
+        audioChunks = [];
+        const mimeType = pickSupportedAudioMimeType();
+        mediaRecorder = createOptimizedMediaRecorder(stream, mimeType);
+
+        mediaRecorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) audioChunks.push(event.data);
+        };
+
+        mediaRecorder.onerror = () => {
+          clearInterval(recordingTimerInterval);
+          stream.getTracks().forEach((track) => track.stop());
+          if (startBtn) startBtn.disabled = false;
+          if (stopBtn) stopBtn.disabled = true;
+          const msg = 'Ocurrió un error al capturar el audio. Intenta de nuevo o usa "Subir Audio".';
+          if (statusEl) statusEl.textContent = msg;
+          showToast(msg);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((track) => track.stop());
+          const finalMime = mediaRecorder.mimeType || mimeType || 'audio/webm';
+          const blob = new Blob(audioChunks, { type: finalMime });
+          if (!blob.size) {
+            const msg = 'No se capturó sonido en la grabación. Intenta hablar o usa "Subir Audio".';
+            if (statusEl) statusEl.textContent = msg;
+            showToast(msg);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            setAudioDataUrl(
+              reader.result,
+              'Audio grabado correctamente. Se contabilizará en el 50% de Speaking al calcular.'
+            );
+            showToast('Grabación de audio lista.');
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        recordingSeconds = 0;
+        updateTimerLabel();
+        clearInterval(recordingTimerInterval);
+        recordingTimerInterval = setInterval(() => {
+          recordingSeconds += 1;
+          updateTimerLabel();
+        }, 1000);
+
+        mediaRecorder.start(250);
+        if (startBtn) startBtn.disabled = true;
+        if (stopBtn) stopBtn.disabled = false;
+        if (statusEl) statusEl.textContent = 'Grabando audio en inglés...';
+      } catch (err) {
+        clearInterval(recordingTimerInterval);
+        if (startBtn) startBtn.disabled = false;
+        if (stopBtn) stopBtn.disabled = true;
+
+        let reason = 'Revisa los permisos del micrófono en el navegador o usa "Subir Audio".';
+        if (err && err.name === 'NotAllowedError') {
+          reason = 'El navegador bloqueó el micrófono. Haz clic en el icono junto a la URL y permite el micrófono.';
+        } else if (err && err.name === 'NotFoundError') {
+          reason = 'No se encontró un micrófono conectado en este dispositivo.';
+        } else if (err && err.name === 'NotReadableError') {
+          reason = 'El micrófono está siendo usado por otra aplicación.';
+        } else if (err && err.message === 'UNSUPPORTED_API') {
+          reason = 'Este navegador no soporta micrófono directo. Usa "Subir Audio".';
+        }
+
+        if (statusEl) statusEl.textContent = `No se puede grabar: ${reason}`;
+        showToast(`Aviso de micrófono: ${reason}`);
+      }
+    }
+
+    function saveFichaAndGoExam() {
+      syncFormToCurrentStudent();
+      showToast('Ficha guardada. Pasando al Examen de Nivelación.');
+      switchTab('examen');
+    }
+
+    function renderExamQuestions() {
+      const lContainer = document.getElementById('listening-questions-container');
+      const mContainer = document.getElementById('mc-questions-container');
+
+      if (lContainer) {
+        lContainer.innerHTML = LISTENING_QUESTIONS.map((q, idx) => {
+          const chosen = listeningAnswers[q.id];
+          return `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="text-xs sm:text-sm font-bold text-slate-900">
+                  ${idx + 1}. ${escapeHtml(q.prompt)}
+                  <span class="ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-900">${q.levelTag}</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="playListeningAudio('${q.id}')"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer self-start sm:self-auto"
+                >
+                  ▶ Escuchar Audio ${idx + 1}
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                ${q.options
+                  .map((opt, optIdx) => {
+                    const active = chosen === optIdx;
+                    return `
+                      <button
+                        type="button"
+                        onclick="selectListeningAnswer('${q.id}', ${optIdx})"
+                        class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer ${
+                          active
+                            ? 'bg-blue-900 text-white border-blue-900'
+                            : 'bg-white text-slate-800 border-slate-300 hover:bg-blue-50'
+                        }"
+                      >
+                        ${escapeHtml(opt)}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (mContainer) {
+        mContainer.innerHTML = MC_QUESTIONS.map((q, idx) => {
+          const chosen = mcAnswers[q.id];
+          return `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+              <div class="text-xs sm:text-sm font-bold text-slate-900">
+                ${idx + 1}. ${escapeHtml(q.question)}
+                <span class="ml-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900">${q.levelTag} · ${escapeHtml(q.topic)}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                ${q.options
+                  .map((opt, optIdx) => {
+                    const active = chosen === optIdx;
+                    return `
+                      <button
+                        type="button"
+                        onclick="selectMcAnswer('${q.id}', ${optIdx})"
+                        class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition cursor-pointer ${
+                          active
+                            ? 'bg-indigo-800 text-white border-indigo-800'
+                            : 'bg-white text-slate-800 border-slate-300 hover:bg-indigo-50'
+                        }"
+                      >
+                        ${escapeHtml(opt)}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateExamProgressBadges();
+    }
+
+    function updateExamProgressBadges() {
+      const lCount = Object.keys(listeningAnswers).length;
+      const mCount = Object.keys(mcAnswers).length;
+      const lBadge = document.getElementById('listening-progress-badge');
+      const mBadge = document.getElementById('mc-progress-badge');
+      if (lBadge) lBadge.textContent = `${lCount} / ${LISTENING_QUESTIONS.length} respondidas`;
+      if (mBadge) mBadge.textContent = `${mCount} / ${MC_QUESTIONS.length} respondidas`;
+    }
+
+    function selectListeningAnswer(qId, optIdx) {
+      listeningAnswers[qId] = optIdx;
+      renderExamQuestions();
+    }
+
+    function selectMcAnswer(qId, optIdx) {
+      mcAnswers[qId] = optIdx;
+      renderExamQuestions();
+    }
+
+    function loadSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const select = document.getElementById('voice-selector');
+      if (!select) return;
+
+      const enVoices = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+      const list = enVoices.length ? enVoices : availableVoices;
+      select.innerHTML =
+        `<option value="">Voz automática en inglés</option>` +
+        list
+          .map((v, i) => `<option value="${i}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`)
+          .join('');
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+    }
+
+    function playListeningAudio(qId) {
+      const q = LISTENING_QUESTIONS.find((item) => item.id === qId);
+      if (!q) return;
+
+      if (!('speechSynthesis' in window)) {
+        showToast(`Audio ${qId}: "${q.script}"`);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(q.script);
+      utterance.lang = 'en-US';
+      const rate = parseFloat(document.getElementById('speech-rate-selector')?.value || '0.95');
+      utterance.rate = Number.isFinite(rate) ? rate : 0.95;
+
+      const voiceIdx = document.getElementById('voice-selector')?.value;
+      if (voiceIdx !== '' && voiceIdx !== undefined) {
+        const enVoices = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+        const list = enVoices.length ? enVoices : availableVoices;
+        if (list[Number(voiceIdx)]) {
+          utterance.voice = list[Number(voiceIdx)];
+        }
+      }
+
+      window.speechSynthesis.speak(utterance);
+      showToast(`Reproduciendo ${q.id} (${q.topic})...`);
+    }
+
+    function requestMicrophoneStream() {
+      const constraints = { audio: true };
+
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+        return navigator.mediaDevices.getUserMedia(constraints);
+      }
+
+      const legacyGetUserMedia =
+        navigator.getUserMedia ||
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia;
+
+      if (typeof legacyGetUserMedia === 'function') {
+        return new Promise((resolve, reject) => {
+          legacyGetUserMedia.call(navigator, constraints, resolve, reject);
+        });
+      }
+
+      return Promise.reject(new Error('UNSUPPORTED_API'));
+    }
+
+    function pickSupportedAudioMimeType() {
+      if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+        return '';
+      }
+      const candidates = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/aac',
+        'audio/ogg;codecs=opus',
+        'audio/3gpp'
+      ];
+      return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || '';
+    }
+
+    function setAudioDataUrl(dataUrl, statusText) {
+      currentAudioDataUrl = String(dataUrl || '');
+      const player = document.getElementById('speaking-audio-preview');
+      if (player && currentAudioDataUrl) {
+        player.src = currentAudioDataUrl;
+        player.classList.remove('hidden');
+      }
+      const statusEl = document.getElementById('recording-status');
+      if (statusEl && statusText) {
+        statusEl.textContent = statusText;
+      }
+    }
+
+    function handleSpeakingAudioUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('audio/')) {
+        showToast('Selecciona un archivo de audio válido.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAudioDataUrl(
+          reader.result,
+          `Audio adjuntado (${file.name}). Se contabilizará en el 50% de Speaking al calcular.`
+        );
+        showToast('Audio cargado correctamente.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function stopSpeakingRecording() {
+      clearInterval(recordingTimerInterval);
+      const startBtn = document.getElementById('btn-start-record');
+      const stopBtn = document.getElementById('btn-stop-record');
+      if (startBtn) startBtn.disabled = false;
+      if (stopBtn) stopBtn.disabled = true;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    function updateTimerLabel() {
+      const mins = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+      const secs = String(recordingSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('recording-timer');
+      if (el) el.textContent = `${mins}:${secs}`;
+    }
+
+    function mapWeightedScoreToSublevel(weightedPct, hasAudio, speakingPct) {
+      const effectivePct = hasAudio ? weightedPct : Math.min(weightedPct, 42);
+
+      let index = 0;
+      if (effectivePct >= 92) index = 10;
+      else if (effectivePct >= 85) index = 9;
+      else if (effectivePct >= 78) index = 8;
+      else if (effectivePct >= 70) index = 7;
+      else if (effectivePct >= 62) index = 6;
+      else if (effectivePct >= 52) index = 5;
+      else if (effectivePct >= 42) index = 4;
+      else if (effectivePct >= 32) index = 3;
+      else if (effectivePct >= 22) index = 2;
+      else if (effectivePct >= 10) index = 1;
+      else index = 0;
+
+      if (hasAudio && speakingPct < 30 && index > 4) {
+        index = 4;
+      }
+
+      const calculatedLevel = SUBLEVELS[index] || SUBLEVELS[0];
+      const placementIndex = Math.max(0, index - 1);
+      const placementLevel = SUBLEVELS[placementIndex] || SUBLEVELS[0];
+
+      return { calculatedLevel, placementLevel };
+    }
+
+    function calculateExamAndBuildReport() {
+      syncFormToCurrentStudent();
+      const st = getCurrentStudent();
+      const existing = st.assessment || {};
+
+      let lCorrect = 0;
+      const failures = [];
+      const improvementsSet = new Set();
+
+      const listeningDetails = LISTENING_QUESTIONS.map((q, i) => {
+        const selectedIndex = listeningAnswers[q.id] ?? null;
+        const isCorrect = selectedIndex === q.correct;
+        if (isCorrect) {
+          lCorrect += 1;
+        } else {
+          failures.push(`Listening #${i + 1} (${q.topic}): eligió "${selectedIndex !== null ? q.options[selectedIndex] : 'Sin responder'}" en vez de "${q.options[q.correct]}".`);
+          improvementsSet.add(`Mejorar comprensión auditiva en ${q.topic.toLowerCase()} y distinguir distractores.`);
+        }
+        return { id: q.id, selectedIndex, isCorrect };
+      });
+
+      let mCorrect = 0;
+      const mcDetails = MC_QUESTIONS.map((q, i) => {
+        const selectedIndex = mcAnswers[q.id] ?? null;
+        const isCorrect = selectedIndex === q.correct;
+        if (isCorrect) {
+          mCorrect += 1;
+        } else {
+          failures.push(`Selección Múltiple #${i + 1} (${q.topic}): eligió "${selectedIndex !== null ? q.options[selectedIndex] : 'Sin responder'}" en vez de "${q.options[q.correct]}".`);
+          improvementsSet.add(`Reforzar estructura y precisión en ${q.topic.toLowerCase()}.`);
+        }
+        return { id: q.id, selectedIndex, isCorrect };
+      });
+
+      const listeningScore = Math.round((lCorrect / LISTENING_QUESTIONS.length) * 100);
+      const mcScore = Math.round((mCorrect / MC_QUESTIONS.length) * 100);
+
+      const audioDataUrl = currentAudioDataUrl || existing.audioDataUrl || '';
+      const audioUrl = currentAudioDataUrl ? (existing.audioUrl || '') : (existing.audioUrl || '');
+      const hasAudio = Boolean(audioDataUrl || audioUrl);
+
+      const adminActive = !isStudentView && isAdminUnlocked;
+      const speakingScore = hasAudio
+        ? (adminActive
+            ? Number(document.getElementById('speaking-band-select')?.value || existing.speakingScore || 34)
+            : (existing.speakingScore > 0 ? Number(existing.speakingScore) : 34))
+        : 0;
+
+      const weightedScore = Math.round(speakingScore * 0.5 + listeningScore * 0.25 + mcScore * 0.25);
+      const { calculatedLevel, placementLevel } = mapWeightedScoreToSublevel(weightedScore, hasAudio, speakingScore);
+
+      if (!hasAudio) {
+        failures.push('Speaking: no se grabó audio oral (0% contabilizado).');
+        improvementsSet.add('Grabar la respuesta oral en inglés para evaluar fluidez, pronunciación y coherencia.');
+      } else if (speakingScore < 60) {
+        improvementsSet.add('Aumentar la producción oral en voz alta conectando ideas con conectores claros.');
+      }
+
+      if (!failures.length) {
+        failures.push('No se registraron fallos en los reactivos objetivos evaluados.');
+      }
+      if (!improvementsSet.size) {
+        improvementsSet.add('Consolidar fluidez espontánea y vocabulario natural en conversaciones reales.');
+      }
+
+      const speakingNotes = !hasAudio
+        ? 'Sin audio grabado: Speaking en 0% (no contabilizado).'
+        : (document.getElementById('speaking-notes')?.value.trim() || existing.speakingNotes || 'Audio grabado y contabilizado en el 50% de Speaking.');
+
+      st.assessment = {
+        listeningScore,
+        mcScore,
+        speakingScore,
+        weightedScore,
+        calculatedLevel,
+        placementLevel,
+        hasAudio,
+        audioDataUrl,
+        audioUrl,
+        audioVerified: hasAudio ? (existing.audioVerified ?? true) : false,
+        speakingNotes,
+        listeningDetails,
+        mcDetails,
+        failures,
+        improvements: Array.from(improvementsSet),
+        evaluatedAt: new Date().toISOString()
+      };
+      st.updatedAt = new Date().toISOString();
+
+      persistState();
+      renderConsolidatedReport();
+      if (adminActive) {
+        renderStudentsHub();
+      }
+      if (appState.settings.autoSendWebhook && appState.settings.appsScriptUrl) {
+        sendStudentToAppsScript(st);
+      }
+
+      showToast(`Nivel calculado: ${calculatedLevel} (Colocación sugerida: ${placementLevel}).`);
+      switchTab('reporte');
+    }
+
+    function toggleAudioVerified(checked) {
+      const st = getCurrentStudent();
+      if (!st.assessment) return;
+      st.assessment.audioVerified = Boolean(checked);
+      st.updatedAt = new Date().toISOString();
+      persistState();
+      renderStudentsHub();
+    }
+
+    function renderConsolidatedReport() {
+      const st = getCurrentStudent();
+      const fullName = st.fullName || 'Nuevo Estudiante';
+      document.getElementById('rep-fullname').textContent = fullName;
+      document.getElementById('rep-meta').textContent =
+        `ID: ${st.id} · Programa: ${st.program || '-'} · Intensidad: ${st.intensity || '-'} · Estatus: ${st.status || '-'}`;
+
+      document.getElementById('rep-birthdate').textContent = `Fecha de nacimiento: ${st.birthDate || 'No indicada'}`;
+      document.getElementById('rep-occupation').textContent = `Ocupación: ${st.occupation || 'No indicada'}`;
+      document.getElementById('rep-profile').textContent = `Perfil profesional: ${st.profile || 'No indicado'}`;
+
+      const scheduleText = [st.daysCount, st.daysList, st.scheduleTime].filter(Boolean).join(' · ') || 'Por definir';
+      document.getElementById('rep-schedule').textContent = `Horario / Días: ${scheduleText}`;
+      document.getElementById('rep-teacher').textContent = `Profesor asignado: ${st.teacher || 'Por asignar'}`;
+      document.getElementById('rep-drive').textContent =
+        `Carpeta Drive: ${st.driveFolderUrl || appState.settings.driveFolderUrl || 'Configurada en Hub'}`;
+
+      const barriersAll = [...(st.barriers || [])];
+      if (st.barrierOther) barriersAll.push(`Otro: ${st.barrierOther}`);
+      const repBarriers = document.getElementById('rep-barriers');
+      repBarriers.innerHTML = barriersAll.length
+        ? barriersAll.map((b) => `<li>${escapeHtml(b)}</li>`).join('')
+        : '<li class="text-slate-400">Sin selección</li>';
+
+      const goalsAll = [...(st.goals || [])];
+      if (st.goalOther) goalsAll.push(`Otro: ${st.goalOther}`);
+      const repGoals = document.getElementById('rep-goals');
+      repGoals.innerHTML = goalsAll.length
+        ? goalsAll.map((g) => `<li>${escapeHtml(g)}</li>`).join('')
+        : '<li class="text-slate-400">Sin selección</li>';
+
+      const noExam = document.getElementById('rep-no-exam-notice');
+      const examBox = document.getElementById('rep-exam-results');
+
+      if (!st.assessment) {
+        document.getElementById('rep-level-badge').textContent = 'Nivel Calculado: Pendiente';
+        document.getElementById('rep-placement-badge').textContent = 'Colocación Sugerida: Pendiente';
+        noExam.classList.remove('hidden');
+        examBox.classList.add('hidden');
+        return;
+      }
+
+      const a = st.assessment;
+      document.getElementById('rep-level-badge').textContent = `Nivel Calculado: ${a.calculatedLevel}`;
+      document.getElementById('rep-placement-badge').textContent = `Colocación Sugerida: ${a.placementLevel}`;
+      noExam.classList.add('hidden');
+      examBox.classList.remove('hidden');
+
+      document.getElementById('rep-score-listening').textContent = `${a.listeningScore}%`;
+      document.getElementById('rep-score-mc').textContent = `${a.mcScore}%`;
+      document.getElementById('rep-score-speaking').textContent = `${a.speakingScore}%`;
+      document.getElementById('rep-speaking-summary').textContent = a.speakingNotes || '';
+
+      const audioContainer = document.getElementById('rep-audio-container');
+      const player = document.getElementById('rep-audio-player');
+      const verifyBox = document.getElementById('rep-audio-verify-box');
+      const verifyCheck = document.getElementById('rep-audio-verified-checkbox');
+      const unheardNotice = document.getElementById('rep-audio-unheard-notice');
+      const src = a.audioDataUrl || a.audioUrl || '';
+      const adminActive = !isStudentView && isAdminUnlocked;
+
+      if (a.hasAudio && src) {
+        player.src = src;
+        audioContainer.classList.remove('hidden');
+        unheardNotice.classList.add('hidden');
+        if (adminActive) {
+          verifyBox.classList.remove('hidden');
+          verifyCheck.checked = Boolean(a.audioVerified);
+        } else {
+          verifyBox.classList.add('hidden');
+        }
+      } else {
+        player.pause();
+        player.removeAttribute('src');
+        audioContainer.classList.add('hidden');
+        verifyBox.classList.add('hidden');
+        unheardNotice.classList.remove('hidden');
+      }
+
+      document.getElementById('rep-failures').innerHTML = (a.failures || [])
+        .map((f) => `<li>${escapeHtml(f)}</li>`)
+        .join('');
+      document.getElementById('rep-improvements').innerHTML = (a.improvements || [])
+        .map((imp) => `<li>${escapeHtml(imp)}</li>`)
+        .join('');
+    }
+
+    function openAdminModal() {
+      if (!isStudentView && isAdminUnlocked) {
+        switchTab('hub');
+        return;
+      }
+      const entry = document.getElementById('admin-pin-entry');
+      const err = document.getElementById('admin-pin-error');
+      const modal = document.getElementById('admin-pin-modal');
+      if (entry) entry.value = '';
+      if (err) err.classList.add('hidden');
+      if (modal) modal.classList.remove('hidden');
+      if (entry) entry.focus();
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-pin-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const entered = (document.getElementById('admin-pin-entry')?.value || '').trim();
+      const expected = appState.settings.adminPin || 'TALKASY2026';
+      if (entered === expected) {
+        isAdminUnlocked = true;
+        isStudentView = false;
+        closeAdminModal();
+        applyRoleUi();
+        renderStudentsHub();
+        renderCatalogManager();
+        switchTab('hub');
+        showToast('Modo Administrador desbloqueado.');
+        if (appState.settings.appsScriptUrl) {
+          syncFromAppsScript();
+        }
+      } else {
+        document.getElementById('admin-pin-error')?.classList.remove('hidden');
+      }
+    }
+
+    function exitAdminToStudent() {
+      isStudentView = true;
+      applyRoleUi();
+      switchTab('ficha');
+      showToast('Vista cambiada a Modo Estudiante.');
+    }
+
+    function openAdminCatalogJump() {
+      if (!isStudentView && isAdminUnlocked) {
+        switchTab('hub');
+        renderCatalogManager();
+      } else {
+        openAdminModal();
+      }
+    }
+
+    function applyRoleUi() {
+      const adminActive = !isStudentView && isAdminUnlocked;
+      const badge = document.getElementById('role-badge');
+      const btnToStudent = document.getElementById('btn-switch-to-student');
+      const hubTabBtn = document.getElementById('tab-btn-hub');
+      const linkBar = document.getElementById('admin-student-link-bar');
+      const quickEditProg = document.getElementById('btn-quick-edit-programs');
+      const speakingAdminBox = document.getElementById('admin-speaking-controls');
+      const teacherInput = document.getElementById('field-teacher');
+
+      if (adminActive) {
+        badge.textContent = 'Modo Administrador';
+        badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-300/25 text-amber-200 border border-amber-300/40';
+        btnToStudent.classList.remove('hidden');
+        hubTabBtn.classList.remove('hidden');
+        linkBar.classList.remove('hidden');
+        quickEditProg.classList.remove('hidden');
+        speakingAdminBox.classList.remove('hidden');
+        if (teacherInput) {
+          teacherInput.readOnly = false;
+          teacherInput.classList.remove('bg-slate-100');
+          teacherInput.classList.add('bg-white');
+        }
+        updateStudentShareLinkBar();
+      } else {
+        badge.textContent = 'Modo Estudiante';
+        badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+        btnToStudent.classList.add('hidden');
+        hubTabBtn.classList.add('hidden');
+        linkBar.classList.add('hidden');
+        quickEditProg.classList.add('hidden');
+        speakingAdminBox.classList.add('hidden');
+        if (teacherInput) {
+          teacherInput.readOnly = true;
+          teacherInput.classList.add('bg-slate-100');
+          teacherInput.classList.remove('bg-white');
+        }
+      }
+      renderConsolidatedReport();
+    }
+
+    function buildStudentShareUrl(studentId) {
+      const base = (appState.settings.publicAppUrl || '').trim();
+      const root = base
+        ? base.replace(/\/+$/, '')
+        : (window.location.origin + window.location.pathname);
+      const sep = root.includes('?') ? '&' : '?';
+      let url = `${root}${sep}mode=student&student=${encodeURIComponent(studentId)}`;
+
+      if (appState.settings.appsScriptUrl) {
+        try {
+          const miniCfg = {
+            u: appState.settings.appsScriptUrl,
+            d: appState.settings.driveFolderUrl || '',
+            s: appState.settings.googleSheetUrl || ''
+          };
+          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(miniCfg))));
+          url += `&cfg=${encodeURIComponent(b64)}`;
+        } catch (err) {
+          // Mantener URL base si falla btoa
+        }
+      }
+      return url;
+    }
+
+    function updateStudentShareLinkBar() {
+      const st = getCurrentStudent();
+      const el = document.getElementById('student-share-link-text');
+      if (el) {
+        el.textContent = buildStudentShareUrl(st.id);
+      }
+    }
+
+    function copyStudentLink() {
+      const st = getCurrentStudent();
+      const url = buildStudentShareUrl(st.id);
+      copyToClipboard(url, 'Enlace del estudiante copiado al portapapeles.');
+    }
+
+    function copyAppsScriptTemplate() {
+      const code = document.getElementById('apps-script-code')?.textContent || '';
+      copyToClipboard(code, 'Código de Google Apps Script copiado.');
+    }
+
+    function copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function switchTab(tabName) {
+      if (tabName === 'hub' && (isStudentView || !isAdminUnlocked)) {
+        openAdminModal();
+        return;
+      }
+
+      const tabs = ['ficha', 'examen', 'reporte', 'hub'];
+      tabs.forEach((t) => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          if (t === tabName) {
+            btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200', 'bg-amber-100', 'text-amber-950');
+            btn.classList.add('bg-blue-900', 'text-white');
+          } else {
+            btn.classList.remove('bg-blue-900', 'text-white');
+            if (t === 'hub') {
+              btn.classList.add('bg-amber-100', 'text-amber-950', 'hover:bg-amber-200');
+            } else {
+              btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+            }
+          }
+        }
+      });
+
+      if (tabName === 'reporte') renderConsolidatedReport();
+      if (tabName === 'hub') {
+        renderStudentsHub();
+        renderCatalogManager();
+      }
+    }
+
+    function createNewStudentFromHub() {
+      const st = {
+        id: createStudentId(),
+        fullName: '',
+        birthDate: '',
+        occupation: '',
+        profile: '',
+        program: appState.catalogs.programs[0] || 'Programa Privado',
+        intensity: appState.catalogs.intensities[0] || '1 Clase / Semana',
+        status: appState.catalogs.statuses[0] || 'Activo',
+        daysCount: '',
+        daysList: '',
+        scheduleTime: '',
+        teacher: '',
+        barriers: [],
+        barrierOther: '',
+        goals: [],
+        goalOther: '',
+        assessment: null,
+        updatedAt: new Date().toISOString()
+      };
+      appState.students.unshift(st);
+      appState.currentStudentId = st.id;
+      persistState();
+      loadStudentToForm(st);
+      updateStudentShareLinkBar();
+      renderStudentsHub();
+      showToast(`Nuevo estudiante creado (${st.id}).`);
+    }
+
+    function selectStudentInHub(studentId) {
+      const found = appState.students.find((s) => s.id === studentId);
+      if (!found) return;
+      appState.currentStudentId = found.id;
+      persistState();
+      loadStudentToForm(found);
+      updateStudentShareLinkBar();
+      switchTab('ficha');
+    }
+
+    function deleteStudentInHub(studentId) {
+      if (appState.students.length <= 1) {
+        showToast('Debe existir al menos un registro de estudiante.');
+        return;
+      }
+      appState.students = appState.students.filter((s) => s.id !== studentId);
+      if (appState.currentStudentId === studentId) {
+        appState.currentStudentId = appState.students[0].id;
+      }
+      persistState();
+      loadStudentToForm(getCurrentStudent());
+      renderStudentsHub();
+      showToast('Registro eliminado.');
+    }
+
+    function renderStudentsHub() {
+      const listEl = document.getElementById('hub-students-list');
+      if (!listEl) return;
+
+      const query = (document.getElementById('hub-search-input')?.value || '').trim().toLowerCase();
+      const sorted = [...appState.students].sort((a, b) =>
+        (a.fullName || a.id).localeCompare(b.fullName || b.id, 'es', { sensitivity: 'base' })
+      );
+
+      const filtered = query
+        ? sorted.filter(
+            (s) =>
+              (s.fullName || '').toLowerCase().includes(query) ||
+              (s.program || '').toLowerCase().includes(query) ||
+              (s.id || '').toLowerCase().includes(query)
+          )
+        : sorted;
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<p class="text-xs sm:text-sm text-slate-500 py-3">No hay estudiantes que coincidan con la búsqueda.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((s) => {
+          const levelText = s.assessment ? `${s.assessment.calculatedLevel} (${s.assessment.placementLevel})` : 'Sin examen';
+          const folderText = s.driveFolderUrl || appState.settings.driveFolderUrl || 'Carpeta Drive pendiente';
+          return `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-extrabold text-slate-900">${escapeHtml(s.fullName || 'Sin nombre')}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-900">${escapeHtml(s.id)}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">${escapeHtml(levelText)}</span>
+                </div>
+                <p class="text-xs text-slate-600">
+                  ${escapeHtml(s.program || '-')} · ${escapeHtml(s.intensity || '-')} · Estatus: ${escapeHtml(s.status || '-')}
+                </p>
+                <p class="text-[11px] text-slate-500 break-all">Drive: ${escapeHtml(folderText)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="selectStudentInHub('${s.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer"
+                >
+                  Abrir / Editar
+                </button>
+                <button
+                  type="button"
+                  onclick="copyToClipboard('${escapeHtml(buildStudentShareUrl(s.id))}', 'Link del estudiante copiado.')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition cursor-pointer"
+                >
+                  Copiar Link
+                </button>
+                <button
+                  type="button"
+                  onclick="sendStudentToAppsScriptById('${s.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+                >
+                  Enviar a Drive/Sheet
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteStudentInHub('${s.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-800 transition cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderCatalogManager() {
+      const catKey = document.getElementById('catalog-category-select')?.value || 'programs';
+      const listEl = document.getElementById('catalog-items-list');
+      if (!listEl) return;
+
+      const items = appState.catalogs[catKey] || [];
+      listEl.innerHTML = items
+        .map(
+          (item, idx) => `
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800">
+            <span>${escapeHtml(item)}</span>
+            <button
+              type="button"
+              onclick="editCatalogOption('${catKey}', ${idx})"
+              class="text-blue-700 hover:text-blue-900 font-bold cursor-pointer"
+              title="Editar"
+            >✎</button>
+            <button
+              type="button"
+              onclick="removeCatalogOption('${catKey}', ${idx})"
+              class="text-rose-600 hover:text-rose-800 font-bold cursor-pointer"
+              title="Quitar"
+            >×</button>
+          </span>
+        `
+        )
+        .join('');
+    }
+
+    function addCatalogOption() {
+      const catKey = document.getElementById('catalog-category-select')?.value || 'programs';
+      const input = document.getElementById('catalog-new-option-input');
+      const val = (input?.value || '').trim();
+      if (!val) {
+        showToast('Escribe una opción antes de agregar.');
+        return;
+      }
+      if (!appState.catalogs[catKey].includes(val)) {
+        appState.catalogs[catKey].push(val);
+        persistState();
+        populateSelects();
+        loadStudentToForm(getCurrentStudent());
+        renderCatalogManager();
+        if (appState.settings.appsScriptUrl) pushCatalogsToCloud(true);
+        showToast('Opción agregada.');
+      }
+      input.value = '';
+    }
+
+    function editCatalogOption(catKey, idx) {
+      const current = appState.catalogs[catKey]?.[idx];
+      if (!current) return;
+      const input = document.getElementById('catalog-new-option-input');
+      if (input) {
+        input.value = current;
+        appState.catalogs[catKey].splice(idx, 1);
+        persistState();
+        populateSelects();
+        loadStudentToForm(getCurrentStudent());
+        renderCatalogManager();
+        showToast('Opción cargada en el campo para editar y guardar.');
+      }
+    }
+
+    function removeCatalogOption(catKey, idx) {
+      if ((appState.catalogs[catKey] || []).length <= 1) {
+        showToast('Debe quedar al menos una opción en la lista.');
+        return;
+      }
+      appState.catalogs[catKey].splice(idx, 1);
+      persistState();
+      populateSelects();
+      loadStudentToForm(getCurrentStudent());
+      renderCatalogManager();
+      if (appState.settings.appsScriptUrl) pushCatalogsToCloud(true);
+      showToast('Opción eliminada.');
+    }
+
+    async function pushCatalogsToCloud(silent = false) {
+      saveAdminSettings();
+      const url = (appState.settings.appsScriptUrl || '').trim();
+      if (!url) {
+        if (!silent) showToast('Configura primero la URL de Google Apps Script.');
+        return;
+      }
+      const bodyStr = JSON.stringify({
+        action: 'saveConfig',
+        catalogs: appState.catalogs,
+        googleSheetUrl: appState.settings.googleSheetUrl || '',
+        driveFolderUrl: appState.settings.driveFolderUrl || ''
+      });
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr
+        });
+        if (!silent) showToast('Opciones guardadas en Google Sheets.');
+      } catch (err) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          });
+          if (!silent) showToast('Opciones enviadas a Google Sheets.');
+        } catch (e2) {
+          if (!silent) showToast('No se pudieron sincronizar las opciones con Google Sheets.');
+        }
+      }
+    }
+
+    async function fetchCloudCatalogs() {
+      const url = (appState.settings.appsScriptUrl || '').trim();
+      if (!url) return;
+      try {
+        const sheetParam = encodeURIComponent(appState.settings.googleSheetUrl || '');
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(sheetParam ? `${url}${sep}sheetId=${sheetParam}` : url);
+        const data = await res.json();
+        if (data && data.ok && data.catalogs && typeof data.catalogs === 'object') {
+          appState.catalogs = {
+            ...appState.catalogs,
+            ...data.catalogs
+          };
+          persistState();
+          populateSelects();
+          loadStudentToForm(getCurrentStudent());
+        }
+      } catch (err) {
+        // Silencioso si no hay conexión momentánea
+      }
+    }
+
+    function loadSettingsToInputs() {
+      document.getElementById('apps-script-url').value = appState.settings.appsScriptUrl || '';
+      document.getElementById('drive-folder-url').value = appState.settings.driveFolderUrl || '';
+      document.getElementById('google-sheet-url').value = appState.settings.googleSheetUrl || '';
+      document.getElementById('public-app-url').value = appState.settings.publicAppUrl || '';
+      document.getElementById('admin-pin-input').value = appState.settings.adminPin || 'TALKASY2026';
+      document.getElementById('auto-send-webhook').checked = Boolean(appState.settings.autoSendWebhook);
+    }
+
+    function saveAdminSettings() {
+      appState.settings.appsScriptUrl = (document.getElementById('apps-script-url')?.value || '').trim();
+      appState.settings.driveFolderUrl = (document.getElementById('drive-folder-url')?.value || '').trim();
+      appState.settings.googleSheetUrl = (document.getElementById('google-sheet-url')?.value || '').trim();
+      appState.settings.publicAppUrl = (document.getElementById('public-app-url')?.value || '').trim();
+      const pinVal = (document.getElementById('admin-pin-input')?.value || '').trim();
+      if (pinVal) appState.settings.adminPin = pinVal;
+      appState.settings.autoSendWebhook = Boolean(document.getElementById('auto-send-webhook')?.checked);
+      persistState();
+      updateStudentShareLinkBar();
+    }
+
+    async function sendStudentToAppsScript(studentObj) {
+      const url = (appState.settings.appsScriptUrl || '').trim();
+      if (!url) {
+        showToast('Ficha guardada localmente. Configura la URL de Google Apps Script para enviar a Sheets/Drive.');
+        return;
+      }
+
+      const payloadStr = JSON.stringify({
+        student: studentObj,
+        assessment: studentObj.assessment || null,
+        driveFolderUrl: appState.settings.driveFolderUrl || '',
+        googleSheetUrl: appState.settings.googleSheetUrl || ''
+      });
+
+      showToast('Enviando ficha y audio a Google Drive y Google Sheets...');
+
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payloadStr
+        });
+
+        const result = await response.json();
+        if (result && result.ok) {
+          if (result.folderUrl) studentObj.driveFolderUrl = result.folderUrl;
+          if (result.audioUrl && studentObj.assessment) {
+            studentObj.assessment.audioUrl = result.audioUrl;
+          }
+          persistState();
+          renderConsolidatedReport();
+          if (!isStudentView && isAdminUnlocked) renderStudentsHub();
+          showToast('¡Enviado con éxito! Carpeta, audio y fila registrados en Google Drive y Sheets.');
+        } else {
+          showToast('Google Apps Script respondió con error: ' + ((result && result.error) || 'Verifica permisos del script.'));
+        }
+      } catch (err) {
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payloadStr
+          });
+          showToast('Datos enviados a Google Apps Script (verifica tu hoja de Google Sheets y carpeta de Drive).');
+        } catch (fallbackErr) {
+          showToast('No se pudo conectar con Google Apps Script. Revisa la URL "/exec" y que el acceso sea "Cualquier persona".');
+        }
+      }
+    }
+
+    function submitStudentTemplateFinal() {
+      syncFormToCurrentStudent();
+      const st = getCurrentStudent();
+      if (!st.fullName) {
+        showToast('Por favor escribe tu nombre completo antes de enviar.');
+        switchTab('ficha');
+        return;
+      }
+      sendStudentToAppsScript(st);
+    }
+
+    function sendStudentToAppsScriptById(studentId) {
+      const st = appState.students.find((s) => s.id === studentId);
+      if (st) sendStudentToAppsScript(st);
+    }
+
+    async function syncFromAppsScript() {
+      const url = (appState.settings.appsScriptUrl || '').trim();
+      if (!url) {
+        showToast('Configura primero la URL Web App de Google Apps Script.');
+        return;
+      }
+      try {
+        const sheetParam = encodeURIComponent(appState.settings.googleSheetUrl || '');
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(sheetParam ? `${url}${sep}sheetId=${sheetParam}` : url);
+        const data = await res.json();
+
+        if (data && data.ok && data.catalogs && typeof data.catalogs === 'object') {
+          appState.catalogs = {
+            ...appState.catalogs,
+            ...data.catalogs
+          };
+          populateSelects();
+        }
+
+        if (data && data.ok && Array.isArray(data.rows) && data.rows.length > 1) {
+          const rows = data.rows.slice(1);
+          rows.forEach((r) => {
+            const id = String(r[1] || '').trim();
+            if (!id) return;
+            const calcLvl = String(r[9] || '').trim();
+            const placeLvl = String(r[10] || '').trim();
+            const audioDriveUrl = String(r[14] || '').trim();
+            const rebuiltAssessment = calcLvl
+              ? {
+                  calculatedLevel: calcLvl,
+                  placementLevel: placeLvl || calcLvl,
+                  listeningScore: Number(r[11] || 0),
+                  mcScore: Number(r[12] || 0),
+                  speakingScore: Number(r[13] || 0),
+                  weightedScore: Math.round(Number(r[13] || 0) * 0.5 + Number(r[11] || 0) * 0.25 + Number(r[12] || 0) * 0.25),
+                  hasAudio: Boolean(audioDriveUrl || Number(r[13] || 0) > 0),
+                  audioDataUrl: '',
+                  audioUrl: audioDriveUrl,
+                  audioVerified: true,
+                  speakingNotes: String(r[24] || 'Sincronizado desde Google Sheets.'),
+                  listeningDetails: [],
+                  mcDetails: [],
+                  failures: String(r[16] || '').split(' | ').filter(Boolean),
+                  improvements: String(r[17] || '').split(' | ').filter(Boolean),
+                  evaluatedAt: String(r[0] || new Date().toISOString())
+                }
+              : null;
+
+            let st = appState.students.find((item) => item.id === id);
+            if (!st) {
+              st = {
+                id,
+                fullName: String(r[2] || ''),
+                program: String(r[3] || appState.catalogs.programs[0]),
+                intensity: String(r[4] || appState.catalogs.intensities[0]),
+                status: String(r[5] || appState.catalogs.statuses[0]),
+                daysCount: String(r[6] || ''),
+                daysList: String(r[7] || ''),
+                scheduleTime: String(r[8] || ''),
+                driveFolderUrl: String(r[15] || ''),
+                birthDate: String(r[18] || ''),
+                occupation: String(r[19] || ''),
+                profile: String(r[20] || ''),
+                teacher: String(r[21] || ''),
+                barriers: String(r[22] || '').split(' | ').filter(Boolean),
+                goals: String(r[23] || '').split(' | ').filter(Boolean),
+                assessment: rebuiltAssessment,
+                updatedAt: String(r[0] || new Date().toISOString())
+              };
+              appState.students.push(st);
+            } else {
+              st.fullName = String(r[2] || st.fullName || '');
+              st.program = String(r[3] || st.program || '');
+              st.intensity = String(r[4] || st.intensity || '');
+              st.status = String(r[5] || st.status || '');
+              st.driveFolderUrl = String(r[15] || st.driveFolderUrl || '');
+              st.teacher = String(r[21] || st.teacher || '');
+              if (rebuiltAssessment && !st.assessment) {
+                st.assessment = rebuiltAssessment;
+              } else if (rebuiltAssessment && st.assessment && audioDriveUrl) {
+                st.assessment.audioUrl = audioDriveUrl;
+              }
+            }
+          });
+          persistState();
+          renderStudentsHub();
+          showToast('Registros y resultados sincronizados desde Google Sheets.');
+        } else {
+          showToast('Conectado a Google Sheets (aún no hay estudiantes registrados).');
+        }
+      } catch (err) {
+        showToast('No se pudo leer desde Google Sheets (verifica permisos del Web App).');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+
+      loadSavedState();
+
+      if (params.get('view') === 'speaking') {
+        initStandaloneSpeakingMode(params);
+        return;
+      }
+
+      ensureInitialStudent();
+
+      const studentParam = params.get('student');
+      if (studentParam) {
+        const existing = appState.students.find((s) => s.id === studentParam);
+        if (existing) {
+          appState.currentStudentId = existing.id;
+        } else {
+          const newSt = {
+            id: studentParam,
+            fullName: '',
+            birthDate: '',
+            occupation: '',
+            profile: '',
+            program: appState.catalogs.programs[0] || 'Programa Privado',
+            intensity: appState.catalogs.intensities[0] || '1 Clase / Semana',
+            status: appState.catalogs.statuses[0] || 'Activo',
+            daysCount: '',
+            daysList: '',
+            scheduleTime: '',
+            teacher: '',
+            barriers: [],
+            barrierOther: '',
+            goals: [],
+            goalOther: '',
+            assessment: null,
+            updatedAt: new Date().toISOString()
+          };
+          appState.students.unshift(newSt);
+          appState.currentStudentId = newSt.id;
+        }
+      }
+
+      isStudentView = true;
+      isAdminUnlocked = false;
+
+      loadSettingsToInputs();
+      loadStudentToForm(getCurrentStudent());
+      loadSpeechVoices();
+      applyRoleUi();
+      switchTab('ficha');
+      persistState();
+      fetchCloudCatalogs();
+    });
+  </script>
+</body>
+</html>
