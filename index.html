@@ -432,6 +432,7 @@
                   <input
                     type="text"
                     id="field-barrier-other"
+                    name="talkasy-field-barrier-other-nofill"
                     autocomplete="off"
                     data-field-input="barrierOther"
                     oninput="syncFormToCurrentStudent()"
@@ -448,6 +449,7 @@
                   <input
                     type="text"
                     id="field-goal-other"
+                    name="talkasy-field-goal-other-nofill"
                     autocomplete="off"
                     data-field-input="goalOther"
                     oninput="syncFormToCurrentStudent()"
@@ -2423,6 +2425,14 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       setVal('field-phone-number', st.phoneNumber || (st.phone && !st.phoneCode ? st.phone : ''));
       setVal('field-barrier-other', st.barrierOther);
       setVal('field-goal-other', st.goalOther);
+      // Si el navegador autocompleta estos campos después de cargar, se devuelven a su valor real
+      [800, 2000].forEach((ms) => setTimeout(() => {
+        if (getCurrentStudent() !== st) return;
+        [['field-barrier-other', st.barrierOther], ['field-goal-other', st.goalOther]].forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el && el.value !== (val || '')) el.value = val || '';
+        });
+      }, ms));
       setVal('field-teacher', st.teacher);
 
       renderDaysChips(parseDaysList(st.daysList));
