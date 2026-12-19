@@ -432,6 +432,7 @@
                   <input
                     type="text"
                     id="field-barrier-other"
+                    autocomplete="off"
                     data-field-input="barrierOther"
                     oninput="syncFormToCurrentStudent()"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -447,6 +448,7 @@
                   <input
                     type="text"
                     id="field-goal-other"
+                    autocomplete="off"
                     data-field-input="goalOther"
                     oninput="syncFormToCurrentStudent()"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -3962,12 +3964,56 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       updateStudentShareLinkBar();
     }
 
+    /** Ventana clara para el estudiante: enviando / enviado / error. */
+    function showSendModal(state, detail) {
+      let modal = document.getElementById('send-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'send-modal';
+        modal.className = 'fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4 no-print';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        document.body.appendChild(modal);
+      }
+      const views = {
+        sending: {
+          icon: '<div class="mx-auto h-12 w-12 rounded-full border-4 border-blue-200 border-t-blue-900 animate-spin"></div>',
+          title: 'Enviando tu evaluación...',
+          text: 'No cierres esta página. Estamos guardando tu ficha, tu examen y tu audio.',
+          button: false
+        },
+        success: {
+          icon: '<div class="mx-auto h-14 w-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl font-black">✓</div>',
+          title: '¡Evaluación enviada!',
+          text: 'Tu ficha y tu examen de nivelación llegaron a TALKASY. Pronto nos pondremos en contacto contigo. Ya puedes cerrar esta página.',
+          button: 'Entendido'
+        },
+        error: {
+          icon: '<div class="mx-auto h-14 w-14 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-3xl font-black">!</div>',
+          title: 'No se pudo enviar',
+          text: 'Revisa tu conexión a internet y vuelve a tocar «Enviar Evaluación al Administrador». Tus respuestas siguen guardadas en este dispositivo.',
+          button: 'Cerrar'
+        }
+      };
+      const v = views[state];
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl space-y-3">
+          ${v.icon}
+          <h3 class="text-lg font-extrabold text-slate-900">${v.title}</h3>
+          <p class="text-sm text-slate-600">${v.text}</p>
+          ${detail ? `<p class="text-xs text-slate-400">${escapeHtml(detail)}</p>` : ''}
+          ${v.button ? `<button type="button" onclick="document.getElementById('send-modal').remove()" class="mt-2 w-full px-4 py-2.5 rounded-xl font-bold bg-blue-900 hover:bg-blue-800 text-white cursor-pointer">${v.button}</button>` : ''}
+        </div>`;
+    }
+
     async function sendStudentToAppsScript(studentObj) {
       const url = (appState.settings.appsScriptUrl || '').trim();
       if (!url) {
         showToast('Ficha guardada localmente. Configura la URL de Google Apps Script para enviar a Sheets/Drive.');
         return;
       }
+      const notifyStudent = isStudentView;
+      if (notifyStudent) showSendModal('sending');
 
       // Campos agregados desde el Hub: se envían como «Pregunta: respuesta»
       const extraByLabel = {};
@@ -4010,8 +4056,10 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
               ? '¡Enviado! La fila y el audio se guardaron, pero no se pudo crear el PDF: ' + result.pdfError
               : '¡Enviado con éxito! Ficha en PDF, audio y fila registrados en Google Drive y Sheets.'
           );
+          if (notifyStudent) showSendModal('success');
         } else {
           showToast('Google Apps Script respondió con error: ' + ((result && result.error) || 'Verifica permisos del script.'));
+          if (notifyStudent) showSendModal('error', result && result.error);
         }
       } catch (err) {
         try {
@@ -4022,8 +4070,10 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
             body: payloadStr
           });
           showToast('Datos enviados a Google Apps Script (verifica tu hoja de Google Sheets y carpeta de Drive).');
+          if (notifyStudent) showSendModal('success');
         } catch (fallbackErr) {
           showToast('No se pudo conectar con Google Apps Script. Revisa la URL "/exec" y que el acceso sea "Cualquier persona".');
+          if (notifyStudent) showSendModal('error');
         }
       }
     }
