@@ -194,16 +194,27 @@
     <div id="admin-student-link-bar" class="hidden bg-blue-950/80 border-t border-white/15">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-bold text-amber-300">Enlace para Estudiante:</span>
+          <span class="font-bold text-amber-300">Enlace del estudiante abierto (<span id="student-share-link-name">—</span>):</span>
           <code id="student-share-link-text" class="px-2 py-1 rounded-lg bg-black/30 text-blue-100 break-all"></code>
         </div>
-        <button
-          type="button"
-          onclick="copyStudentLink()"
-          class="px-3 py-1.5 rounded-lg font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition self-start sm:self-auto cursor-pointer shrink-0"
-        >
-          Copiar Enlace del Estudiante
-        </button>
+        <div class="flex flex-wrap gap-2 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onclick="copyStudentLink()"
+            class="px-3 py-1.5 rounded-lg font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition cursor-pointer"
+            title="Copia el enlace del estudiante que tienes abierto (con sus datos)"
+          >
+            Copiar este enlace
+          </button>
+          <button
+            type="button"
+            onclick="createNewStudentLink()"
+            class="px-3 py-1.5 rounded-lg font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer"
+            title="Crea un estudiante nuevo en blanco y copia su enlace"
+          >
+            + Enlace para estudiante nuevo
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -2247,8 +2258,11 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
     }
 
     function createStudentId() {
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      return `STU-${rand}`;
+      // 6 caracteres sin letras confusas (0/O, 1/I/L): ~1,000 millones de combinaciones
+      const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+      const buf = new Uint32Array(6);
+      (window.crypto || window.msCrypto).getRandomValues(buf);
+      return 'STU-' + Array.from(buf, (n) => chars[n % chars.length]).join('');
     }
 
     function persistState() {
@@ -3574,6 +3588,18 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       if (el) {
         el.textContent = buildStudentShareUrl(st.id);
       }
+      const nameEl = document.getElementById('student-share-link-name');
+      if (nameEl) nameEl.textContent = st.fullName || st.id;
+    }
+
+    /** Crea un registro nuevo en blanco y copia su enlace: el estudiante abre una ficha vacía con su propio ID. */
+    function createNewStudentLink() {
+      createNewStudentFromHub();
+      const st = getCurrentStudent();
+      copyToClipboard(
+        buildStudentShareUrl(st.id),
+        `Enlace nuevo copiado (${st.id}). El estudiante verá la ficha en blanco. Pruébalo en una ventana privada.`
+      );
     }
 
     function copyStudentLink() {
@@ -3738,6 +3764,9 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
                 >
                   Copiar Link
                 </button>
+                ${/^https:\/\/drive\.google\.com\//.test(s.pdfUrl || '')
+                  ? `<a href="${escapeHtml(s.pdfUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-900 transition cursor-pointer">Ver PDF</a>`
+                  : ''}
                 <button
                   type="button"
                   onclick="sendStudentToAppsScriptById('${s.id}')"
@@ -3953,13 +3982,18 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         const result = await response.json();
         if (result && result.ok) {
           if (result.folderUrl) studentObj.driveFolderUrl = result.folderUrl;
+          if (result.pdfUrl) studentObj.pdfUrl = result.pdfUrl;
           if (result.audioUrl && studentObj.assessment) {
             studentObj.assessment.audioUrl = result.audioUrl;
           }
           persistState();
           renderConsolidatedReport();
           if (!isStudentView && isAdminUnlocked) renderStudentsHub();
-          showToast('¡Enviado con éxito! Carpeta, audio y fila registrados en Google Drive y Sheets.');
+          showToast(
+            result.pdfError
+              ? '¡Enviado! La fila y el audio se guardaron, pero no se pudo crear el PDF: ' + result.pdfError
+              : '¡Enviado con éxito! Ficha en PDF, audio y fila registrados en Google Drive y Sheets.'
+          );
         } else {
           showToast('Google Apps Script respondió con error: ' + ((result && result.error) || 'Verifica permisos del script.'));
         }
@@ -4072,6 +4106,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
                 email: String(r[26] || ''),
                 availability: sheetAvail,
                 extra: sheetExtra,
+                pdfUrl: String(r[31] || ''),
                 daysCount: String(r[6] || ''),
                 daysList: String(r[7] || ''),
                 scheduleTime: String(r[8] || ''),
@@ -4100,6 +4135,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
               if ((r[28] || r[29]) && !availabilitySummary(st.availability)) st.availability = sheetAvail;
               if (Object.keys(sheetExtra).length) st.extra = { ...sheetExtra, ...(st.extra || {}) };
               st.driveFolderUrl = String(r[15] || st.driveFolderUrl || '');
+              if (r[31]) st.pdfUrl = String(r[31]);
               st.teacher = String(r[21] || st.teacher || '');
               if (rebuiltAssessment && !st.assessment) {
                 st.assessment = rebuiltAssessment;
