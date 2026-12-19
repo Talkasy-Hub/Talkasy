@@ -2463,6 +2463,11 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
           notesInput.value = st.assessment.speakingNotes || '';
         }
       }
+      // Respuestas en curso (aún sin calcular) tienen prioridad
+      if (st.examDraft) {
+        listeningAnswers = { ...(st.examDraft.listening || {}) };
+        mcAnswers = { ...(st.examDraft.mc || {}) };
+      }
 
       const audioPreview = document.getElementById('speaking-audio-preview');
       const recStatus = document.getElementById('recording-status');
@@ -3086,11 +3091,13 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
 
     function selectListeningAnswer(qId, optIdx) {
       listeningAnswers[qId] = optIdx;
+      saveExamDraft();
       renderExamQuestions();
     }
 
     function selectMcAnswer(qId, optIdx) {
       mcAnswers[qId] = optIdx;
+      saveExamDraft();
       renderExamQuestions();
     }
 
@@ -3256,7 +3263,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       return { calculatedLevel, placementLevel };
     }
 
-    function calculateExamAndBuildReport() {
+    function calculateExamAndBuildReport(options = {}) {
       syncFormToCurrentStudent();
       const st = getCurrentStudent();
       const existing = st.assessment || {};
@@ -3344,18 +3351,27 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         evaluatedAt: new Date().toISOString()
       };
       st.updatedAt = new Date().toISOString();
+      delete st.examDraft;
 
       persistState();
       renderConsolidatedReport();
       if (adminActive) {
         renderStudentsHub();
       }
-      if (appState.settings.autoSendWebhook && appState.settings.appsScriptUrl) {
+      if (options.forceSend || (appState.settings.autoSendWebhook && appState.settings.appsScriptUrl)) {
         sendStudentToAppsScript(st);
       }
 
-      showToast(`Nivel calculado: ${calculatedLevel} (Colocación sugerida: ${placementLevel}).`);
+      showToast(`Nivel calculado: ${calculatedLevel} (Colocación sugerida: ${placementLevel}). Enviando al administrador...`);
       switchTab('reporte');
+    }
+
+    /** Guarda las respuestas del examen mientras el estudiante avanza (por si recarga la página). */
+    function saveExamDraft() {
+      const st = getCurrentStudent();
+      if (!st) return;
+      st.examDraft = { listening: { ...listeningAnswers }, mc: { ...mcAnswers } };
+      persistState();
     }
 
     function toggleAudioVerified(checked) {
@@ -4021,7 +4037,18 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         validateFicha();
         return;
       }
-      sendStudentToAppsScript(st);
+      const answered = Object.keys(listeningAnswers).length + Object.keys(mcAnswers).length;
+      const totalQ = LISTENING_QUESTIONS.length + MC_QUESTIONS.length;
+      if (answered === 0 && !currentAudioDataUrl && !(st.assessment && st.assessment.calculatedLevel)) {
+        showToast('Primero completa el examen de nivelación (pestaña 2) y luego envíalo.');
+        switchTab('examen');
+        return;
+      }
+      if (answered < totalQ && !confirm(`Respondiste ${answered} de ${totalQ} preguntas. Las que faltan cuentan como incorrectas. ¿Enviar de todos modos?`)) {
+        return;
+      }
+      // Siempre se calcula el nivel antes de enviar, para que la Ficha Consolidada y la hoja lleven el examen
+      calculateExamAndBuildReport({ forceSend: true });
     }
 
     function sendStudentToAppsScriptById(studentId) {
