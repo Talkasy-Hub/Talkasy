@@ -211,6 +211,9 @@
   <!-- Notificación flotante no bloqueante -->
   <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-xl border border-slate-700 text-xs sm:text-sm font-medium no-print"></div>
 
+  <!-- Burbuja de ayuda (iconos ⓘ de la ficha) -->
+  <div id="help-pop" role="tooltip" class="hidden fixed z-50 max-w-xs rounded-xl bg-slate-900 text-white px-3.5 py-2.5 shadow-xl text-xs leading-relaxed no-print"></div>
+
   <!-- Navegación principal por pestañas -->
   <nav id="main-app-nav" class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print" aria-label="Secciones principales">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-2 overflow-x-auto py-2">
@@ -256,237 +259,266 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 print-shadow-none space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
           <div>
-            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Ficha de Nuevo Estudiante — TALKASY</h1>
-            <p class="text-xs sm:text-sm text-slate-500">Completa tu programa, datos generales, horario tentativo y diagnóstico de objetivos.</p>
+            <h1 id="ficha-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Ficha de Nuevo Estudiante — TALKASY</h1>
+            <p id="ficha-subtitle" class="text-xs sm:text-sm text-slate-500">Completa tu programa, datos generales, horario tentativo y diagnóstico de objetivos.</p>
           </div>
           <span class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 self-start">
             ID Registro: <strong id="current-student-id-label">STU-NEW</strong>
           </span>
         </div>
 
-        <!-- Programa y estado académico -->
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
-              Programa y Estado Académico
+        <!-- Aviso general (editable desde el Hub) -->
+        <div id="ficha-warning" class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm space-y-1.5" role="note">
+          <div id="ficha-warning-title" class="font-extrabold">⚠ IMPORTANTE:</div>
+          <div id="ficha-warning-body" class="space-y-1.5"></div>
+        </div>
+
+        <div id="ficha-errors" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm" role="alert"></div>
+
+        <div id="ficha-sections" class="space-y-6">
+          <!-- ===== Programa ===== -->
+          <div data-section="program" class="space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 data-section-title="program" class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+                Programa y Clases Privadas
+              </h2>
+              <button
+                type="button"
+                id="btn-quick-edit-programs"
+                onclick="openAdminCatalogJump()"
+                class="hidden text-xs font-bold text-indigo-700 hover:text-indigo-900 underline cursor-pointer"
+              >
+                + Editar Ficha y Opciones (Admin)
+              </button>
+            </div>
+
+            <p data-group-notice class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-sky-50 text-sky-900 border border-sky-200"></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div data-field-wrap="program">
+                <label for="field-program" data-field-label="program" class="block text-xs font-bold text-slate-700 mb-1.5">Tipo de Programa</label>
+                <select
+                  id="field-program"
+                  data-field-input="program"
+                  onchange="syncFormToCurrentStudent(); updatePrivateMode();"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                ></select>
+              </div>
+
+              <div data-field-wrap="intensity">
+                <label for="field-intensity" data-field-label="intensity" class="block text-xs font-bold text-slate-700 mb-1.5">¿Cuántas clases privadas a la semana incluye tu plan?</label>
+                <select
+                  id="field-intensity"
+                  data-field-input="intensity"
+                  onchange="syncFormToCurrentStudent()"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                ></select>
+              </div>
+            </div>
+            <div data-custom-container="program" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- ===== Información general ===== -->
+          <div data-section="general" class="space-y-4 pt-2 border-t border-slate-100">
+            <h2 data-section-title="general" class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+              1. Información General del Estudiante
             </h2>
-            <button
-              type="button"
-              id="btn-quick-edit-programs"
-              onclick="openAdminCatalogJump()"
-              class="hidden text-xs font-bold text-indigo-700 hover:text-indigo-900 underline cursor-pointer"
-            >
-              + Agregar / Editar Opciones (Admin)
-            </button>
-          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label for="field-program" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Tipo de Programa
-              </label>
-              <select
-                id="field-program"
-                onchange="syncFormToCurrentStudent()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              ></select>
-            </div>
-
-            <div>
-              <label for="field-intensity" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Intensidad Semanal
-              </label>
-              <select
-                id="field-intensity"
-                onchange="syncFormToCurrentStudent()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              ></select>
-            </div>
-
-            <div>
-              <label for="field-status" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Estatus
-              </label>
-              <select
-                id="field-status"
-                onchange="syncFormToCurrentStudent()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              ></select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Información general -->
-        <div class="space-y-4 pt-2 border-t border-slate-100">
-          <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
-            1. Información General del Estudiante
-          </h2>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="field-fullname" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Nombre Completo *
-              </label>
-              <input
-                type="text"
-                id="field-fullname"
-                oninput="syncFormToCurrentStudent()"
-                placeholder="Ej. María González"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div>
-              <label for="field-birthdate" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Fecha de Nacimiento
-              </label>
-              <input
-                type="date"
-                id="field-birthdate"
-                onchange="syncFormToCurrentStudent()"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div>
-              <label for="field-occupation" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Ocupación
-              </label>
-              <input
-                type="text"
-                id="field-occupation"
-                oninput="syncFormToCurrentStudent()"
-                placeholder="Ej. Estudiante universitario, Contadora, Emprendedor..."
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div>
-              <label for="field-profile" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Perfil Profesional
-              </label>
-              <input
-                type="text"
-                id="field-profile"
-                oninput="syncFormToCurrentStudent()"
-                placeholder="Ej. Atención al cliente, Finanzas, Tecnología, Turismo..."
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Diagnóstico de necesidades y objetivos -->
-        <div class="space-y-4 pt-2 border-t border-slate-100">
-          <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
-            2. Diagnóstico de Necesidades y Objetivos
-          </h2>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-              <label class="block text-xs sm:text-sm font-bold text-slate-800">
-                ¿Por qué crees que todavía no hablas inglés?
-              </label>
-              <div id="barriers-checkbox-list" class="space-y-2 text-xs sm:text-sm"></div>
-              <div>
-                <label for="field-barrier-other" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Otro motivo / detalle adicional:
-                </label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div data-field-wrap="fullName">
+                <label for="field-fullname" data-field-label="fullName" class="block text-xs font-bold text-slate-700 mb-1.5">Nombre Completo</label>
                 <input
                   type="text"
-                  id="field-barrier-other"
+                  id="field-fullname"
+                  data-field-input="fullName"
+                  autocomplete="name"
                   oninput="syncFormToCurrentStudent()"
-                  placeholder="Escribe aquí si tienes otro motivo..."
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div data-field-wrap="birthDate">
+                <label for="field-birthdate" data-field-label="birthDate" class="block text-xs font-bold text-slate-700 mb-1.5">Fecha de Nacimiento</label>
+                <input
+                  type="date"
+                  id="field-birthdate"
+                  data-field-input="birthDate"
+                  onchange="syncFormToCurrentStudent()"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div data-field-wrap="phone">
+                <label for="field-phone-number" data-field-label="phone" class="block text-xs font-bold text-slate-700 mb-1.5">Número de Teléfono</label>
+                <div class="flex gap-2">
+                  <select
+                    id="field-phone-code"
+                    aria-label="Código de país"
+                    onchange="syncFormToCurrentStudent()"
+                    class="w-32 shrink-0 rounded-xl border border-slate-300 bg-white px-2 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  ></select>
+                  <input
+                    type="tel"
+                    id="field-phone-number"
+                    data-field-input="phone"
+                    inputmode="tel"
+                    autocomplete="tel-national"
+                    oninput="syncFormToCurrentStudent()"
+                    class="flex-1 min-w-0 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div data-field-wrap="email">
+                <label for="field-email" data-field-label="email" class="block text-xs font-bold text-slate-700 mb-1.5">Correo Electrónico</label>
+                <input
+                  type="email"
+                  id="field-email"
+                  data-field-input="email"
+                  autocomplete="email"
+                  oninput="syncFormToCurrentStudent()"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div data-field-wrap="occupation">
+                <label for="field-occupation" data-field-label="occupation" class="block text-xs font-bold text-slate-700 mb-1.5">Ocupación</label>
+                <input
+                  type="text"
+                  id="field-occupation"
+                  data-field-input="occupation"
+                  oninput="syncFormToCurrentStudent()"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div data-field-wrap="profile">
+                <label for="field-profile" data-field-label="profile" class="block text-xs font-bold text-slate-700 mb-1.5">Perfil Profesional</label>
+                <input
+                  type="text"
+                  id="field-profile"
+                  data-field-input="profile"
+                  oninput="syncFormToCurrentStudent()"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
             </div>
+            <div data-custom-container="general" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
 
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-              <label class="block text-xs sm:text-sm font-bold text-slate-800">
-                Cuéntanos cuáles son tus objetivos
-              </label>
-              <div id="goals-checkbox-list" class="space-y-2 text-xs sm:text-sm"></div>
-              <div>
-                <label for="field-goal-other" class="block text-xs font-semibold text-slate-600 mb-1">
-                  Otro objetivo / meta personal:
-                </label>
-                <input
-                  type="text"
-                  id="field-goal-other"
-                  oninput="syncFormToCurrentStudent()"
-                  placeholder="Ej. Entrevista en inglés, mudanza, certificación..."
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                />
+          <!-- ===== Diagnóstico ===== -->
+          <div data-section="diagnosis" class="space-y-4 pt-2 border-t border-slate-100">
+            <h2 data-section-title="diagnosis" class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+              2. Diagnóstico de Necesidades y Objetivos
+            </h2>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div data-field-wrap="barriers" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <label data-field-label="barriers" class="block text-xs sm:text-sm font-bold text-slate-800">¿Por qué crees que todavía no hablas inglés?</label>
+                <div id="barriers-checkbox-list" class="space-y-2 text-xs sm:text-sm"></div>
+                <div data-field-wrap="barrierOther">
+                  <label for="field-barrier-other" data-field-label="barrierOther" class="block text-xs font-semibold text-slate-600 mb-1">Otro motivo / detalle adicional:</label>
+                  <input
+                    type="text"
+                    id="field-barrier-other"
+                    data-field-input="barrierOther"
+                    oninput="syncFormToCurrentStudent()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div data-field-wrap="goals" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <label data-field-label="goals" class="block text-xs sm:text-sm font-bold text-slate-800">¿Cuáles son tus objetivos?</label>
+                <div id="goals-checkbox-list" class="space-y-2 text-xs sm:text-sm"></div>
+                <div data-field-wrap="goalOther">
+                  <label for="field-goal-other" data-field-label="goalOther" class="block text-xs font-semibold text-slate-600 mb-1">Otro objetivo / meta personal:</label>
+                  <input
+                    type="text"
+                    id="field-goal-other"
+                    data-field-input="goalOther"
+                    oninput="syncFormToCurrentStudent()"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                </div>
               </div>
             </div>
+            <div data-custom-container="diagnosis" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
-        </div>
 
-        <!-- Días, horario y asignación académica -->
-        <div class="space-y-4 pt-2 border-t border-slate-100">
-          <h2 class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
-            3. Preferencia de Días, Horario y Asignación Académica
-          </h2>
+          <!-- ===== Días, horario y disponibilidad ===== -->
+          <div data-section="schedule" class="space-y-4 pt-2 border-t border-slate-100">
+            <h2 data-section-title="schedule" class="text-sm sm:text-base font-bold text-blue-950 uppercase tracking-wide">
+              3. Preferencia de Días, Horario y Disponibilidad
+            </h2>
 
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <label for="field-days-count" class="block text-xs font-bold text-slate-700 mb-1.5">
-                ¿Cuántos días a la semana?
-              </label>
-              <input
-                type="text"
-                id="field-days-count"
-                oninput="syncFormToCurrentStudent()"
-                placeholder="Ej. 3 días"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
+            <p data-group-notice class="hidden text-xs font-semibold px-3 py-2 rounded-xl bg-sky-50 text-sky-900 border border-sky-200"></p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div data-field-wrap="daysList" class="md:col-span-2">
+                <label data-field-label="daysList" class="block text-xs font-bold text-slate-700 mb-1.5">¿Qué días prefieres recibir tus clases?</label>
+                <div id="days-checkbox-list" class="flex flex-wrap gap-2 text-xs sm:text-sm"></div>
+              </div>
+
+              <div data-field-wrap="scheduleTime">
+                <label for="field-schedule-time" data-field-label="scheduleTime" class="block text-xs font-bold text-slate-700 mb-1.5">¿A qué hora prefieres tus clases?</label>
+                <select
+                  id="field-schedule-time"
+                  data-field-input="scheduleTime"
+                  onchange="syncFormToCurrentStudent()"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                ></select>
+              </div>
+
+              <div data-field-wrap="teacher">
+                <label for="field-teacher" data-field-label="teacher" class="block text-xs font-bold text-slate-700 mb-1.5">Profesor Asignado (Admin)</label>
+                <input
+                  type="text"
+                  id="field-teacher"
+                  data-field-input="teacher"
+                  oninput="syncFormToCurrentStudent()"
+                  class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              <div data-field-wrap="availability" class="md:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <label data-field-label="availability" class="block text-xs sm:text-sm font-bold text-slate-800">¿En qué horario estás disponible para recibir clases?</label>
+                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                  <span class="font-semibold text-slate-600">Desde</span>
+                  <select
+                    id="field-avail-from"
+                    aria-label="Disponible desde"
+                    onchange="syncFormToCurrentStudent()"
+                    class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  ></select>
+                  <span class="font-semibold text-slate-600">hasta</span>
+                  <select
+                    id="field-avail-to"
+                    aria-label="Disponible hasta"
+                    onchange="syncFormToCurrentStudent()"
+                    class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  ></select>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="field-avail-varies"
+                    onchange="syncFormToCurrentStudent(); renderAvailabilityPerDay();"
+                    class="rounded border-slate-300 text-blue-900 focus:ring-blue-600"
+                  />
+                  Mi disponibilidad cambia según el día
+                </label>
+                <div id="avail-per-day" class="hidden space-y-2"></div>
+              </div>
             </div>
-
-            <div>
-              <label for="field-days-list" class="block text-xs font-bold text-slate-700 mb-1.5">
-                ¿Cuáles días?
-              </label>
-              <input
-                type="text"
-                id="field-days-list"
-                oninput="syncFormToCurrentStudent()"
-                placeholder="Ej. Lunes, Miércoles y Viernes"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div>
-              <label for="field-schedule-time" class="block text-xs font-bold text-slate-700 mb-1.5">
-                ¿A qué hora?
-              </label>
-              <input
-                type="text"
-                id="field-schedule-time"
-                oninput="syncFormToCurrentStudent()"
-                placeholder="Ej. 6:00 PM"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-
-            <div>
-              <label for="field-teacher" class="block text-xs font-bold text-slate-700 mb-1.5">
-                Profesor Asignado (Admin)
-              </label>
-              <input
-                type="text"
-                id="field-teacher"
-                oninput="syncFormToCurrentStudent()"
-                placeholder="Por asignar"
-                class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
+            <div data-custom-container="schedule" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
         </div>
 
         <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 no-print">
           <button
             type="button"
+            id="ficha-submit-btn"
             onclick="saveFichaAndGoExam()"
             class="px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-900 hover:bg-blue-800 text-white transition cursor-pointer"
           >
@@ -736,11 +768,15 @@
             <p id="rep-birthdate" class="text-slate-600"></p>
             <p id="rep-occupation" class="text-slate-600"></p>
             <p id="rep-profile" class="text-slate-600"></p>
+            <p id="rep-phone" class="text-slate-600"></p>
+            <p id="rep-email" class="text-slate-600 break-all"></p>
+            <div id="rep-extra" class="text-slate-600 space-y-1"></div>
           </div>
 
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
             <div class="font-bold text-slate-900">2. Horario y Asignación</div>
             <p id="rep-schedule" class="text-slate-600"></p>
+            <p id="rep-availability" class="text-slate-600"></p>
             <p id="rep-teacher" class="text-slate-600"></p>
             <p id="rep-drive" class="text-slate-600 break-all"></p>
           </div>
@@ -868,6 +904,36 @@
           <div id="hub-students-list" class="space-y-3"></div>
         </div>
 
+        <!-- Editor de la Ficha de Nuevo Estudiante -->
+        <div id="admin-form-editor-section" class="pt-5 border-t border-slate-200 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-blue-950 uppercase tracking-wide">Editor de la Ficha de Nuevo Estudiante</h3>
+              <p class="text-xs text-slate-500">Cambia títulos, preguntas, textos de ayuda, orden y numeración. Los registros ya guardados no se tocan.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="resetFormConfig()"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+              >
+                Restaurar textos originales
+              </button>
+              <button
+                type="button"
+                onclick="pushCatalogsToCloud()"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer"
+              >
+                Guardar Ficha para Todos
+              </button>
+            </div>
+          </div>
+          <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            Los cambios se ven al instante en este navegador. Para que los estudiantes los vean, pulsa <strong>Guardar Ficha para Todos</strong>.
+          </p>
+          <div id="form-editor" class="space-y-5 text-xs sm:text-sm"></div>
+        </div>
+
         <!-- Editor de catálogos -->
         <div id="admin-catalog-section" class="pt-5 border-t border-slate-200 space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
@@ -893,10 +959,10 @@
                 class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"
               >
                 <option value="programs">Tipo de Programa</option>
-                <option value="intensities">Intensidad Semanal</option>
-                <option value="statuses">Estatus</option>
+                <option value="privateClasses">Clases privadas por semana</option>
                 <option value="barriers">¿Por qué no hablas inglés?</option>
                 <option value="goals">Objetivos del Estudiante</option>
+                <option value="weekdays">Días de la semana</option>
               </select>
             </div>
             <div class="md:col-span-2">
@@ -982,17 +1048,9 @@
               />
             </div>
 
-            <div>
-              <label for="admin-pin-input" class="block font-bold text-slate-700 mb-1">
-                PIN de Administrador
-              </label>
-              <input
-                type="text"
-                id="admin-pin-input"
-                oninput="saveAdminSettings()"
-                placeholder="TALKASY2026"
-                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2"
-              />
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+              <span class="block font-bold text-slate-700 mb-1">PIN de Administrador</span>
+              El PIN ya no está en esta página (que es pública). Se cambia en tu Apps Script, en la línea <code>const ADMIN_PIN</code>, y luego se publica una nueva versión.
             </div>
 
             <div class="flex items-center gap-2 pt-6">
@@ -1009,233 +1067,8 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-blue-300">
-                Plantilla Google Apps Script (doPost / doGet + saveSpeakingAudio)
-              </span>
-              <button
-                type="button"
-                onclick="copyAppsScriptTemplate()"
-                class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition cursor-pointer"
-              >
-                Copiar Código Script
-              </button>
-            </div>
-            <pre id="apps-script-code" class="text-[11px] overflow-x-auto text-slate-200 leading-relaxed">function extractGoogleId(urlOrId) {
-  if (!urlOrId) return '';
-  const str = String(urlOrId).trim();
-  const folderMatch = str.match(/\/folders\/([a-zA-Z0-9_-]+)/);
-  if (folderMatch) return folderMatch[1];
-  const sheetMatch = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
-  if (sheetMatch) return sheetMatch[1];
-  return /^[a-zA-Z0-9_-]{15,}$/.test(str) ? str : '';
-}
-
-function getTargetSpreadsheet(explicitUrlOrId) {
-  const props = PropertiesService.getScriptProperties();
-  const extracted = extractGoogleId(explicitUrlOrId);
-  const sheetId = extracted || props.getProperty('SHEET_ID') || '';
-  if (extracted) props.setProperty('SHEET_ID', extracted);
-  if (sheetId) return SpreadsheetApp.openById(sheetId);
-  const active = SpreadsheetApp.getActiveSpreadsheet();
-  if (active) return active;
-  throw new Error('No se encontró una hoja de Google Sheets válida.');
-}
-
-function getTargetParentFolder(explicitUrlOrId) {
-  const props = PropertiesService.getScriptProperties();
-  const extracted = extractGoogleId(explicitUrlOrId);
-  const folderId = extracted || props.getProperty('PARENT_FOLDER_ID') || '';
-  if (extracted) props.setProperty('PARENT_FOLDER_ID', extracted);
-  if (!folderId) return null;
-  return DriveApp.getFolderById(folderId);
-}
-
-function doPost(e) {
-  try {
-    const raw = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
-    const data = JSON.parse(raw);
-
-    const ss = getTargetSpreadsheet(data.googleSheetUrl);
-    const parent = getTargetParentFolder(data.driveFolderUrl);
-
-    if (data.action === 'saveConfig' && data.catalogs) {
-      let cfgSheet = ss.getSheetByName('Configuracion');
-      if (!cfgSheet) cfgSheet = ss.insertSheet('Configuracion');
-      cfgSheet.clear();
-      cfgSheet.getRange(1, 1, 1, 2).setValues([['Clave', 'JSON']]);
-      cfgSheet.getRange(2, 1, 1, 2).setValues([['catalogs', JSON.stringify(data.catalogs)]]);
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, savedConfig: true }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (data.action === 'saveSpeakingAudio') {
-      const sAudio = data.student || {};
-      const aAudio = data.assessment || {};
-      let audioUrlOnly = '';
-      let folderUrlOnly = '';
-
-      if (parent && aAudio.audioDataUrl && aAudio.audioDataUrl.indexOf('base64,') !== -1) {
-        const safeNameOnly = ((sAudio.fullName || 'Estudiante').trim()) + ' - ' + (sAudio.id || 'STU');
-        const existingFoldersOnly = parent.getFoldersByName(safeNameOnly);
-        const folderOnly = existingFoldersOnly.hasNext() ? existingFoldersOnly.next() : parent.createFolder(safeNameOnly);
-        folderUrlOnly = folderOnly.getUrl();
-
-        const partsOnly = aAudio.audioDataUrl.split('base64,');
-        const mimeMatchOnly = partsOnly[0].match(/data:(.*?);/);
-        const mimeOnly = mimeMatchOnly ? mimeMatchOnly[1] : 'audio/webm';
-        let extOnly = 'webm';
-        if (mimeOnly.indexOf('mp4') !== -1 || mimeOnly.indexOf('m4a') !== -1 || mimeOnly.indexOf('aac') !== -1) extOnly = 'm4a';
-        else if (mimeOnly.indexOf('mpeg') !== -1 || mimeOnly.indexOf('mp3') !== -1) extOnly = 'mp3';
-        else if (mimeOnly.indexOf('ogg') !== -1) extOnly = 'ogg';
-        else if (mimeOnly.indexOf('wav') !== -1) extOnly = 'wav';
-
-        const bytesOnly = Utilities.base64Decode(partsOnly[1]);
-        const fileNameOnly = 'speaking_' + (sAudio.id || 'STU') + '_' + new Date().getTime() + '.' + extOnly;
-        const blobOnly = Utilities.newBlob(bytesOnly, mimeOnly, fileNameOnly);
-        const fileOnly = folderOnly.createFile(blobOnly);
-        audioUrlOnly = fileOnly.getUrl();
-
-        const stSheet = ss.getSheetByName('Estudiantes');
-        if (stSheet && sAudio.id) {
-          const vals = stSheet.getDataRange().getValues();
-          for (let r = 1; r < vals.length; r++) {
-            if (String(vals[r][1]).trim() === String(sAudio.id).trim()) {
-              stSheet.getRange(r + 1, 15).setValue(audioUrlOnly);
-              stSheet.getRange(r + 1, 16).setValue(folderUrlOnly);
-              break;
-            }
-          }
-        }
-      }
-
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, folderUrl: folderUrlOnly, audioUrl: audioUrlOnly }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    let sheet = ss.getSheetByName('Estudiantes');
-    const headers = [
-      'Fecha', 'ID', 'Nombre', 'Programa', 'Intensidad', 'Estatus',
-      'DiasSemana', 'CualesDias', 'Hora', 'NivelCalculado', 'ColocacionSugerida',
-      'ListeningPct', 'MultipleChoicePct', 'SpeakingPct', 'AudioDriveUrl', 'CarpetaDriveUrl',
-      'Fallos', 'Mejoras', 'FechaNacimiento', 'Ocupacion', 'PerfilProfesional', 'Profesor',
-      'Bloqueos', 'Objetivos', 'NotasSpeaking'
-    ];
-    if (!sheet) {
-      sheet = ss.insertSheet('Estudiantes');
-      sheet.appendRow(headers);
-    } else if (sheet.getLastRow() === 0) {
-      sheet.appendRow(headers);
-    }
-
-    const s = data.student || {};
-    const a = data.assessment || {};
-    let folderUrl = s.driveFolderUrl || '';
-    let audioUrl = a.audioUrl || '';
-
-    if (parent) {
-      const safeName = ((s.fullName || 'Estudiante').trim()) + ' - ' + (s.id || 'STU');
-      const existingFolders = parent.getFoldersByName(safeName);
-      const folder = existingFolders.hasNext() ? existingFolders.next() : parent.createFolder(safeName);
-      folderUrl = folder.getUrl();
-
-      if (a.hasAudio && a.audioDataUrl && a.audioDataUrl.indexOf('base64,') !== -1) {
-        const parts = a.audioDataUrl.split('base64,');
-        const mimeMatch = parts[0].match(/data:(.*?);/);
-        const mime = mimeMatch ? mimeMatch[1] : 'audio/webm';
-        let ext = 'webm';
-        if (mime.indexOf('mp4') !== -1 || mime.indexOf('m4a') !== -1 || mime.indexOf('aac') !== -1) ext = 'm4a';
-        else if (mime.indexOf('mpeg') !== -1 || mime.indexOf('mp3') !== -1) ext = 'mp3';
-        else if (mime.indexOf('ogg') !== -1) ext = 'ogg';
-        else if (mime.indexOf('wav') !== -1) ext = 'wav';
-
-        const bytes = Utilities.base64Decode(parts[1]);
-        const fileName = 'speaking_' + (s.id || 'STU') + '_' + new Date().getTime() + '.' + ext;
-        const blob = Utilities.newBlob(bytes, mime, fileName);
-        const file = folder.createFile(blob);
-        audioUrl = file.getUrl();
-      }
-    }
-
-    const barriersList = (s.barriers || []).concat(s.barrierOther ? ['Otro: ' + s.barrierOther] : []);
-    const goalsList = (s.goals || []).concat(s.goalOther ? ['Otro: ' + s.goalOther] : []);
-
-    const rowValues = [
-      new Date().toISOString(),
-      s.id || '',
-      s.fullName || '',
-      s.program || '',
-      s.intensity || '',
-      s.status || '',
-      s.daysCount || '',
-      s.daysList || '',
-      s.scheduleTime || '',
-      a.calculatedLevel || '',
-      a.placementLevel || '',
-      a.listeningScore ?? 0,
-      a.mcScore ?? 0,
-      a.speakingScore ?? 0,
-      audioUrl,
-      folderUrl,
-      (a.failures || []).join(' | '),
-      (a.improvements || []).join(' | '),
-      s.birthDate || '',
-      s.occupation || '',
-      s.profile || '',
-      s.teacher || '',
-      barriersList.join(' | '),
-      goalsList.join(' | '),
-      a.speakingNotes || ''
-    ];
-
-    const allValues = sheet.getDataRange().getValues();
-    let targetRow = -1;
-    for (let i = 1; i < allValues.length; i++) {
-      if (String(allValues[i][1]).trim() === String(s.id || '').trim() && s.id) {
-        targetRow = i + 1;
-        if (!audioUrl && allValues[i][14]) rowValues[14] = allValues[i][14];
-        if (!folderUrl && allValues[i][15]) rowValues[15] = allValues[i][15];
-        break;
-      }
-    }
-
-    if (targetRow > 0) {
-      sheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
-    } else {
-      sheet.appendRow(rowValues);
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, folderUrl: rowValues[15], audioUrl: rowValues[14] }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doGet(e) {
-  try {
-    const paramSheetId = e && e.parameter && e.parameter.sheetId ? e.parameter.sheetId : '';
-    const ss = getTargetSpreadsheet(paramSheetId);
-
-    const sheet = ss.getSheetByName('Estudiantes');
-    const rows = sheet ? sheet.getDataRange().getValues() : [];
-
-    let catalogs = null;
-    const cfgSheet = ss.getSheetByName('Configuracion');
-    if (cfgSheet && cfgSheet.getLastRow() >= 2) {
-      const rawJson = cfgSheet.getRange(2, 2).getValue();
-      if (rawJson) catalogs = JSON.parse(rawJson);
-    }
-
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, rows: rows, catalogs: catalogs }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}</pre>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs sm:text-sm">
+            El código de Google Apps Script ya no se muestra aquí, porque esta página es pública. Está en tu archivo <strong>Code.gs</strong>, dentro de tu proyecto de Apps Script.
           </div>
         </div>
       </div>
@@ -1285,7 +1118,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
   driveFolderUrl: 'https://drive.google.com/drive/u/0/folders/1mM43XrjUdO7NnB3sJUvtYUKwoeDR8-PJ',
   googleSheetUrl: 'https://docs.google.com/spreadsheets/d/19V5cYBUt0FWG3HC4W06KFovAIk8sMczTSO1We0zDuEM/edit?pli=1&gid=725405999#gid=725405999',
   publicAppUrl: 'https://talkasy-hub.github.io/Talkasy/',
-  adminPin: 'FRANTALKASY',
   autoSendWebhook: true
 };
 
@@ -1295,24 +1127,27 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         'Programa Privado + Talkasy Speak',
         'Talkasy Speak',
         'Fluency desde cero',
+        'Fluency Intensive',
         'Inglés para Call Center',
         'Domingo Grupal'
       ],
-      intensities: [
-        '1 Clase / Semana',
-        '2 Clases / Semana',
-        '3 Clases / Semana',
-        '4 Clases / Semana',
-        '5 Clases / Semana',
-        '6 Clases / Semana',
-        '7 Clases / Semana'
+      // Programas SOLO grupales (se marcan en el Editor de la Ficha).
+      // Cualquier otro programa (privado o mixto, como Fluency Intensive) pide los datos de clases privadas.
+      groupPrograms: [
+        'Talkasy Speak',
+        'Fluency desde cero',
+        'Fluencias desde cero'
       ],
-      statuses: [
-        'Activo',
-        'Completado',
-        'Inactivo',
-        'Pausado'
+      privateClasses: [
+        '1 clase privada por semana',
+        '2 clases privadas por semana',
+        '3 clases privadas por semana',
+        '4 clases privadas por semana',
+        '5 clases privadas por semana',
+        '6 clases privadas por semana',
+        '7 clases privadas por semana'
       ],
+      weekdays: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
       barriers: [
         'Falta de tiempo por trabajo o estudios',
         'Miedo a equivocarme al hablar',
@@ -1543,8 +1378,838 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       }
     ];
 
+    // ==================== CONFIGURACIÓN EDITABLE DE LA FICHA ====================
+    const DEFAULT_FORM_CONFIG = {
+      texts: {
+        title: 'Ficha de Nuevo Estudiante — TALKASY',
+        subtitle: 'Completa tu programa, datos generales, horario tentativo y diagnóstico de objetivos.',
+        warningTitle: '⚠ IMPORTANTE:',
+        warningBody:
+          'Algunos campos de este formulario están destinados exclusivamente a estudiantes cuyos programas incluyen clases privadas.\n\nSi tu programa es únicamente grupal, puedes omitir estos campos y continuar completando el formulario con normalidad.',
+        privateBadge: 'Solo clases privadas',
+        groupNotice: 'Tu programa es grupal: puedes omitir los campos marcados como «Solo clases privadas».',
+        submitButton: 'Guardar Ficha e Ir al Examen de Nivelación →'
+      },
+      sections: [
+        { key: 'program', number: '', title: 'Programa y Clases Privadas' },
+        { key: 'general', number: '1', title: 'Información General del Estudiante' },
+        { key: 'diagnosis', number: '2', title: 'Diagnóstico de Necesidades y Objetivos' },
+        { key: 'schedule', number: '3', title: 'Preferencia de Días, Horario y Disponibilidad' }
+      ],
+      fields: {
+        program: { section: 'program', label: 'Tipo de Programa', help: 'Selecciona el programa en el que te inscribiste.', required: true },
+        intensity: {
+          section: 'program',
+          label: '¿Cuántas clases privadas a la semana incluye tu plan?',
+          help: 'Indica cuántas clases privadas semanales contempla tu plan contratado. Si tu programa no incluye clases privadas, puedes omitir esta pregunta.',
+          privateOnly: true,
+          required: true
+        },
+        fullName: { section: 'general', label: 'Nombre Completo', help: 'Escribe tu nombre y apellido tal como aparecen en tus documentos.', placeholder: 'Ej. María González', required: true },
+        birthDate: { section: 'general', label: 'Fecha de Nacimiento', help: 'Selecciona tu fecha de nacimiento.' },
+        phone: { section: 'general', label: 'Número de Teléfono', help: 'Elige el código de tu país y escribe tu número. Preferiblemente el que usas en WhatsApp.', placeholder: 'Ej. 809 555 1234' },
+        email: { section: 'general', label: 'Correo Electrónico', help: 'Escribe el correo que revisas con frecuencia. Ahí te enviaremos información de tus clases.', placeholder: 'Ej. maria@correo.com' },
+        occupation: { section: 'general', label: 'Ocupación', help: 'Indica a qué te dedicas actualmente. Por ejemplo: estudiante, contador, emprendedor, etc.', placeholder: 'Ej. Estudiante universitario, Contadora, Emprendedor...' },
+        profile: { section: 'general', label: 'Perfil Profesional', help: 'Cuéntanos brevemente sobre tu área de trabajo o profesión.', placeholder: 'Ej. Atención al cliente, Finanzas, Tecnología, Turismo...' },
+        barriers: { section: 'diagnosis', label: '¿Por qué crees que todavía no hablas inglés?', help: 'Selecciona todas las razones que se relacionen con tu situación actual.' },
+        barrierOther: { section: 'diagnosis', label: 'Otro motivo / detalle adicional:', help: 'Si tu motivo no aparece en la lista, escríbelo aquí.', placeholder: 'Escribe aquí si tienes otro motivo...' },
+        goals: { section: 'diagnosis', label: '¿Cuáles son tus objetivos?', help: 'Selecciona los objetivos que deseas alcanzar al aprender inglés.' },
+        goalOther: { section: 'diagnosis', label: 'Otro objetivo / meta personal:', help: 'Si tienes una meta concreta, escríbela aquí.', placeholder: 'Ej. Entrevista en inglés, mudanza, certificación...' },
+        daysList: { section: 'schedule', label: '¿Qué días prefieres recibir tus clases?', help: 'Marca todos los días en los que te gustaría tomar clase. Puedes elegir más de uno.', privateOnly: true },
+        scheduleTime: { section: 'schedule', label: '¿A qué hora prefieres tus clases?', help: 'Elige tu horario ideal para empezar la clase.', privateOnly: true },
+        availability: {
+          section: 'schedule',
+          label: '¿En qué horario estás disponible para recibir clases?',
+          help: 'Indica el rango de horas en el que puedes recibir clases. No es necesario que sea tu horario preferido; queremos conocer todas tus posibilidades.',
+          privateOnly: true
+        },
+        teacher: { section: 'schedule', label: 'Profesor Asignado (Admin)', help: 'Solo lo completa la administración.', placeholder: 'Por asignar', adminOnly: true }
+      },
+      customFields: []
+    };
+
+    // Campos que no se pueden ocultar porque el sistema los necesita
+    const LOCKED_FIELDS = ['program', 'fullName', 'teacher'];
+
+    const PHONE_CODES = [
+      ['+1', '🇩🇴 +1 RD / EE. UU.'],
+      ['+34', '🇪🇸 +34 España'],
+      ['+52', '🇲🇽 +52 México'],
+      ['+57', '🇨🇴 +57 Colombia'],
+      ['+58', '🇻🇪 +58 Venezuela'],
+      ['+51', '🇵🇪 +51 Perú'],
+      ['+54', '🇦🇷 +54 Argentina'],
+      ['+56', '🇨🇱 +56 Chile'],
+      ['+593', '🇪🇨 +593 Ecuador'],
+      ['+502', '🇬🇹 +502 Guatemala'],
+      ['+503', '🇸🇻 +503 El Salvador'],
+      ['+504', '🇭🇳 +504 Honduras'],
+      ['+505', '🇳🇮 +505 Nicaragua'],
+      ['+506', '🇨🇷 +506 Costa Rica'],
+      ['+507', '🇵🇦 +507 Panamá'],
+      ['+53', '🇨🇺 +53 Cuba'],
+      ['+55', '🇧🇷 +55 Brasil'],
+      ['+44', '🇬🇧 +44 Reino Unido'],
+      ['+39', '🇮🇹 +39 Italia'],
+      ['+33', '🇫🇷 +33 Francia'],
+      ['+49', '🇩🇪 +49 Alemania'],
+      ['', 'Otro (escribe +código)']
+    ];
+
+    const TIME_OPTIONS = (() => {
+      const out = [];
+      for (let mins = 5 * 60; mins <= 23 * 60; mins += 30) {
+        const h24 = Math.floor(mins / 60);
+        const m = mins % 60;
+        const h12 = ((h24 + 11) % 12) + 1;
+        out.push(`${h12}:${String(m).padStart(2, '0')} ${h24 < 12 ? 'a. m.' : 'p. m.'}`);
+      }
+      return out;
+    })();
+
+    function timeIndex(label) {
+      return TIME_OPTIONS.indexOf(label);
+    }
+
+    let adminSessionPin = '';
+
+    function isSafeId(id) {
+      return /^[A-Za-z0-9_-]{1,40}$/.test(String(id || ''));
+    }
+
+    function newStudentObject(id) {
+      return {
+        id: id || createStudentId(),
+        fullName: '',
+        birthDate: '',
+        occupation: '',
+        profile: '',
+        phone: '',
+        phoneCode: '+1',
+        phoneNumber: '',
+        email: '',
+        program: '',
+        intensity: '',
+        daysCount: '',
+        daysList: '',
+        scheduleTime: '',
+        availability: { from: '', to: '', varies: false, perDay: {} },
+        teacher: '',
+        barriers: [],
+        barrierOther: '',
+        goals: [],
+        goalOther: '',
+        extra: {},
+        assessment: null,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function cloneDeep(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    /** Une la configuración guardada con la original, sin perder campos nuevos. */
+    function mergeFormConfig(saved) {
+      const base = cloneDeep(DEFAULT_FORM_CONFIG);
+      if (!saved || typeof saved !== 'object') return base;
+      base.texts = { ...base.texts, ...(saved.texts || {}) };
+      Object.keys(base.fields).forEach((k) => {
+        if (saved.fields && saved.fields[k]) {
+          base.fields[k] = { ...base.fields[k], ...saved.fields[k], section: base.fields[k].section };
+        }
+      });
+      if (Array.isArray(saved.sections)) {
+        const known = base.sections.map((s) => s.key);
+        const ordered = saved.sections
+          .filter((s) => s && known.includes(s.key))
+          .map((s) => ({ ...base.sections.find((b) => b.key === s.key), ...s }));
+        known.forEach((k) => {
+          if (!ordered.some((s) => s.key === k)) ordered.push(base.sections.find((b) => b.key === k));
+        });
+        base.sections = ordered;
+      }
+      if (Array.isArray(saved.customFields)) {
+        base.customFields = saved.customFields.filter((f) => f && isSafeId(f.id) && base.sections.some((s) => s.key === f.section));
+      }
+      return base;
+    }
+
+    function fieldCfg(key) {
+      return (appState.formConfig && appState.formConfig.fields[key]) || DEFAULT_FORM_CONFIG.fields[key] || {};
+    }
+
+    function normalizeName(s) {
+      return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function isGroupOnlyProgram(program) {
+      if (!program) return false;
+      const list = Array.isArray(appState.catalogs.groupPrograms) ? appState.catalogs.groupPrograms : DEFAULT_CATALOGS.groupPrograms;
+      return list.some((g) => normalizeName(g) === normalizeName(program));
+    }
+
+    /** Un programa incluye clases privadas salvo que esté marcado como «solo grupal». */
+    function programIncludesPrivate(program) {
+      return Boolean(program) && !isGroupOnlyProgram(program);
+    }
+
+    function currentProgramIsPrivate() {
+      const sel = document.getElementById('field-program');
+      return programIncludesPrivate(sel ? sel.value : getCurrentStudent().program);
+    }
+
+    function helpButtonHtml(text) {
+      if (!text) return '';
+      return `<button type="button" class="help-btn ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-blue-100 text-blue-900 text-[10px] font-extrabold align-middle cursor-pointer hover:bg-blue-200 no-print" aria-label="Ayuda" data-help="${escapeHtml(text)}">i</button>`;
+    }
+
+    function labelHtml(cfg) {
+      const t = appState.formConfig.texts;
+      let html = escapeHtml(cfg.label || '');
+      if (cfg.required && !cfg.privateOnly) html += ' <span class="text-rose-600">*</span>';
+      if (cfg.privateOnly) {
+        html += ` <span class="ml-1 inline-block align-middle text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 normal-case">${escapeHtml(t.privateBadge)}</span>`;
+      }
+      html += helpButtonHtml(cfg.help);
+      return html;
+    }
+
+    /** Aplica textos, orden, numeración, etiquetas y campos extra a la ficha. */
+    function applyFormConfig() {
+      const fc = appState.formConfig;
+      if (!fc) return;
+      const setText = (id, txt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt || '';
+      };
+      setText('ficha-title', fc.texts.title);
+      setText('ficha-subtitle', fc.texts.subtitle);
+      setText('ficha-warning-title', fc.texts.warningTitle);
+      setText('ficha-submit-btn', fc.texts.submitButton);
+      const body = document.getElementById('ficha-warning-body');
+      if (body) {
+        body.innerHTML = String(fc.texts.warningBody || '')
+          .split(/\n\s*\n/)
+          .filter((p) => p.trim())
+          .map((p) => `<p>${escapeHtml(p.trim())}</p>`)
+          .join('');
+      }
+      const warning = document.getElementById('ficha-warning');
+      if (warning) warning.classList.toggle('hidden', !fc.texts.warningTitle && !fc.texts.warningBody);
+
+      // Orden y numeración de secciones
+      const container = document.getElementById('ficha-sections');
+      fc.sections.forEach((sec, idx) => {
+        const block = container && container.querySelector(`[data-section="${sec.key}"]`);
+        if (!block) return;
+        container.appendChild(block);
+        block.classList.toggle('pt-2', idx > 0);
+        block.classList.toggle('border-t', idx > 0);
+        const h = block.querySelector(`[data-section-title="${sec.key}"]`);
+        if (h) h.textContent = `${sec.number ? sec.number + '. ' : ''}${sec.title || ''}`;
+      });
+
+      // Campos fijos
+      Object.keys(fc.fields).forEach((key) => {
+        const cfg = fc.fields[key];
+        const label = document.querySelector(`[data-field-label="${key}"]`);
+        if (label) label.innerHTML = labelHtml(cfg);
+        const input = document.querySelector(`[data-field-input="${key}"]`);
+        if (input && input.tagName === 'INPUT' && cfg.placeholder !== undefined) input.placeholder = cfg.placeholder || '';
+        const wrap = document.querySelector(`[data-field-wrap="${key}"]`);
+        if (wrap && !cfg.adminOnly) wrap.classList.toggle('hidden', Boolean(cfg.hidden) && !LOCKED_FIELDS.includes(key));
+      });
+
+      renderCustomFields();
+      updatePrivateMode();
+      applyRoleUiToTeacher();
+    }
+
+    function renderCustomFields() {
+      const st = getCurrentStudent();
+      const extra = st.extra || {};
+      document.querySelectorAll('[data-custom-container]').forEach((c) => {
+        c.innerHTML = '';
+      });
+      (appState.formConfig.customFields || []).forEach((f) => {
+        const c = document.querySelector(`[data-custom-container="${f.section}"]`);
+        if (!c || f.hidden) return;
+        const val = extra[f.id] || '';
+        const inputId = `custom-${f.id}`;
+        const base = 'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600';
+        let control = '';
+        if (f.type === 'textarea') {
+          control = `<textarea id="${inputId}" data-custom-input="${f.id}" rows="3" class="${base}" placeholder="${escapeHtml(f.placeholder || '')}">${escapeHtml(val)}</textarea>`;
+        } else if (f.type === 'select') {
+          const opts = ['<option value="">Selecciona una opción</option>']
+            .concat((f.options || []).map((o) => `<option value="${escapeHtml(o)}" ${o === val ? 'selected' : ''}>${escapeHtml(o)}</option>`))
+            .join('');
+          control = `<select id="${inputId}" data-custom-input="${f.id}" class="${base}">${opts}</select>`;
+        } else {
+          control = `<input type="text" id="${inputId}" data-custom-input="${f.id}" class="${base}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}" />`;
+        }
+        const div = document.createElement('div');
+        div.setAttribute('data-custom-wrap', f.id);
+        if (f.type === 'textarea') div.className = 'md:col-span-2';
+        div.innerHTML = `<label for="${inputId}" class="block text-xs font-bold text-slate-700 mb-1.5">${labelHtml(f)}</label>${control}`;
+        c.appendChild(div);
+      });
+    }
+
+    document.addEventListener('input', (e) => {
+      if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-custom-input')) syncFormToCurrentStudent();
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-custom-input')) syncFormToCurrentStudent();
+    });
+
+    /** Atenúa los campos de clases privadas cuando el programa es grupal. */
+    function updatePrivateMode() {
+      const program = document.getElementById('field-program')?.value || '';
+      const isPrivate = programIncludesPrivate(program);
+      const isGroup = isGroupOnlyProgram(program);
+      const fc = appState.formConfig;
+      const privateKeys = Object.keys(fc.fields).filter((k) => fc.fields[k].privateOnly);
+      privateKeys.forEach((k) => {
+        const wrap = document.querySelector(`[data-field-wrap="${k}"]`);
+        if (wrap) wrap.classList.toggle('opacity-50', isGroup);
+      });
+      (fc.customFields || []).forEach((f) => {
+        const wrap = document.querySelector(`[data-custom-wrap="${f.id}"]`);
+        if (wrap) wrap.classList.toggle('opacity-50', isGroup && Boolean(f.privateOnly));
+      });
+      document.querySelectorAll('[data-group-notice]').forEach((el) => {
+        el.textContent = fc.texts.groupNotice || '';
+        el.classList.toggle('hidden', !isGroup || !fc.texts.groupNotice);
+      });
+    }
+
+    function applyRoleUiToTeacher() {
+      const wrap = document.querySelector('[data-field-wrap="teacher"]');
+      if (wrap) wrap.classList.toggle('hidden', isStudentView || !isAdminUnlocked);
+    }
+
+    // ---------- Días, horas, teléfono y disponibilidad ----------
+    function parseDaysList(text) {
+      const days = appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays;
+      const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const t = norm(String(text || ''));
+      return days.filter((d) => t.includes(norm(d)));
+    }
+
+    function renderDaysChips(selected) {
+      const c = document.getElementById('days-checkbox-list');
+      if (!c) return;
+      const chosen = Array.isArray(selected) ? selected : [];
+      c.innerHTML = (appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays)
+        .map(
+          (d) => `
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white cursor-pointer hover:bg-slate-50 has-[:checked]:bg-blue-900 has-[:checked]:text-white has-[:checked]:border-blue-900">
+            <input type="checkbox" data-group="day" value="${escapeHtml(d)}" ${chosen.includes(d) ? 'checked' : ''}
+              onchange="syncFormToCurrentStudent(); renderAvailabilityPerDay();" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600" />
+            <span>${escapeHtml(d)}</span>
+          </label>`
+        )
+        .join('');
+    }
+
+    function fillTimeSelect(sel, value, emptyLabel) {
+      if (!sel) return;
+      const opts = [...TIME_OPTIONS];
+      if (value && !opts.includes(value)) opts.unshift(value); // valores antiguos escritos a mano
+      sel.innerHTML =
+        `<option value="">${escapeHtml(emptyLabel)}</option>` +
+        opts.map((t) => `<option value="${escapeHtml(t)}" ${t === value ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+    }
+
+    function fillPhoneCodes(code) {
+      const sel = document.getElementById('field-phone-code');
+      if (!sel) return;
+      sel.innerHTML = PHONE_CODES.map(([v, l]) => `<option value="${v}">${escapeHtml(l)}</option>`).join('');
+      sel.value = PHONE_CODES.some(([v]) => v === code) ? code : '+1';
+    }
+
+    function renderAvailabilityPerDay() {
+      const st = getCurrentStudent();
+      const box = document.getElementById('avail-per-day');
+      if (!box) return;
+      const av = st.availability || { perDay: {} };
+      const varies = Boolean(document.getElementById('field-avail-varies')?.checked);
+      box.classList.toggle('hidden', !varies);
+      if (!varies) {
+        box.innerHTML = '';
+        return;
+      }
+      const selectedDays = Array.from(document.querySelectorAll('input[data-group="day"]:checked')).map((el) => el.value);
+      const days = selectedDays.length ? selectedDays : appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays;
+      box.innerHTML =
+        `<p class="text-[11px] text-slate-500">${selectedDays.length ? 'Indica tu rango para cada día que marcaste.' : 'Indica tu rango en los días que puedas. Deja vacío el día que no tengas disponible.'}</p>` +
+        days
+          .map((d, i) => {
+            const v = (av.perDay && av.perDay[d]) || {};
+            return `
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm" data-avail-day="${escapeHtml(d)}">
+              <span class="w-full sm:w-24 font-bold text-slate-700">${escapeHtml(d)}</span>
+              <select data-avail-from="${i}" aria-label="${escapeHtml(d)} desde" onchange="syncFormToCurrentStudent()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
+              <span class="text-slate-500">a</span>
+              <select data-avail-to="${i}" aria-label="${escapeHtml(d)} hasta" onchange="syncFormToCurrentStudent()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
+            </div>`;
+          })
+          .join('');
+      days.forEach((d, i) => {
+        const v = (av.perDay && av.perDay[d]) || {};
+        fillTimeSelect(box.querySelector(`[data-avail-from="${i}"]`), v.from || '', 'Desde');
+        fillTimeSelect(box.querySelector(`[data-avail-to="${i}"]`), v.to || '', 'Hasta');
+      });
+    }
+
+    function readAvailabilityFromForm(prev) {
+      const av = {
+        from: document.getElementById('field-avail-from')?.value || '',
+        to: document.getElementById('field-avail-to')?.value || '',
+        varies: Boolean(document.getElementById('field-avail-varies')?.checked),
+        perDay: {}
+      };
+      const rowsShown = document.querySelectorAll('#avail-per-day [data-avail-day]').length > 0;
+      if (!rowsShown) av.perDay = { ...((prev && prev.perDay) || {}) };
+      document.querySelectorAll('#avail-per-day [data-avail-day]').forEach((row) => {
+        const d = row.getAttribute('data-avail-day');
+        const from = row.querySelector('[data-avail-from]')?.value || '';
+        const to = row.querySelector('[data-avail-to]')?.value || '';
+        if (from || to) av.perDay[d] = { from, to };
+        else delete av.perDay[d];
+      });
+      return av;
+    }
+
+    function availabilitySummary(av) {
+      if (!av) return '';
+      const parts = [];
+      if (av.from || av.to) parts.push(`${av.from || '?'} – ${av.to || '?'}`);
+      if (av.varies && av.perDay) {
+        Object.keys(av.perDay).forEach((d) => {
+          const v = av.perDay[d];
+          if (v && (v.from || v.to)) parts.push(`${d}: ${v.from || '?'} – ${v.to || '?'}`);
+        });
+      }
+      return parts.join(' · ');
+    }
+
+    function parseRange(text) {
+      const m = String(text || '').split(/\s*[–-]\s*/);
+      return { from: (m[0] || '').replace('?', '').trim(), to: (m[1] || '').replace('?', '').trim() };
+    }
+
+    function parseAvailabilityFromSheet(generalText, perDayText) {
+      const av = { from: '', to: '', varies: false, perDay: {} };
+      if (generalText) Object.assign(av, parseRange(generalText));
+      String(perDayText || '')
+        .split(' | ')
+        .filter(Boolean)
+        .forEach((chunk) => {
+          const idx = chunk.indexOf(':');
+          if (idx < 1) return;
+          av.perDay[chunk.slice(0, idx).trim()] = parseRange(chunk.slice(idx + 1));
+          av.varies = true;
+        });
+      return av;
+    }
+
+    function buildPhone(code, number) {
+      const n = String(number || '').trim();
+      if (!n) return '';
+      if (n.startsWith('+')) return n;
+      return `${code || ''} ${n}`.trim();
+    }
+
+    // ---------- Validación ----------
+    function markInvalid(el, bad) {
+      if (!el) return;
+      el.classList.toggle('ring-2', bad);
+      el.classList.toggle('ring-rose-400', bad);
+      el.classList.toggle('border-rose-400', bad);
+    }
+
+    function validateFicha() {
+      const st = getCurrentStudent();
+      const fc = appState.formConfig;
+      const errors = [];
+      const isPrivate = programIncludesPrivate(st.program);
+      const visible = (key) => !fc.fields[key].hidden || LOCKED_FIELDS.includes(key);
+      const needs = (key) => visible(key) && fc.fields[key].required && (!fc.fields[key].privateOnly || isPrivate);
+
+      document.querySelectorAll('#tab-ficha .ring-rose-400').forEach((el) => markInvalid(el, false));
+
+      const check = (key, ok, msg, elId) => {
+        if (!ok) {
+          errors.push(msg || `Completa: ${fc.fields[key].label}`);
+          markInvalid(document.getElementById(elId), true);
+        }
+      };
+
+      check('program', !needs('program') || Boolean(st.program), null, 'field-program');
+      check('fullName', !needs('fullName') || Boolean(st.fullName), null, 'field-fullname');
+      check('birthDate', !needs('birthDate') || Boolean(st.birthDate), null, 'field-birthdate');
+      check('occupation', !needs('occupation') || Boolean(st.occupation), null, 'field-occupation');
+      check('profile', !needs('profile') || Boolean(st.profile), null, 'field-profile');
+      check('intensity', !needs('intensity') || Boolean(st.intensity), null, 'field-intensity');
+      check('scheduleTime', !needs('scheduleTime') || Boolean(st.scheduleTime), null, 'field-schedule-time');
+      if (needs('daysList') && !st.daysList) errors.push(`Completa: ${fc.fields.daysList.label}`);
+      if (needs('barriers') && !(st.barriers || []).length && !st.barrierOther) errors.push(`Completa: ${fc.fields.barriers.label}`);
+      if (needs('goals') && !(st.goals || []).length && !st.goalOther) errors.push(`Completa: ${fc.fields.goals.label}`);
+      if (needs('availability') && !(st.availability && (st.availability.from || Object.keys(st.availability.perDay || {}).length))) {
+        errors.push(`Completa: ${fc.fields.availability.label}`);
+      }
+
+      // Teléfono y correo: formato si se escribieron, obligatorio si así se configuró
+      const digits = String(st.phone || '').replace(/\D/g, '');
+      if (st.phoneNumber) {
+        check('phone', digits.length >= 7 && digits.length <= 15 && /^[+\d\s().-]+$/.test(st.phoneNumber),
+          'El teléfono no parece válido. Usa solo números (puedes incluir espacios o guiones).', 'field-phone-number');
+        if (!st.phoneCode && !String(st.phoneNumber).trim().startsWith('+')) {
+          check('phone', false, 'Elegiste «Otro» país: escribe el número empezando con + y el código de país.', 'field-phone-number');
+        }
+      } else {
+        check('phone', !needs('phone'), null, 'field-phone-number');
+      }
+      if (st.email) {
+        check('email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(st.email), 'El correo electrónico no tiene un formato válido (ej. nombre@correo.com).', 'field-email');
+      } else {
+        check('email', !needs('email'), null, 'field-email');
+      }
+
+      // Rangos de disponibilidad
+      const badRange = (r) => r && r.from && r.to && timeIndex(r.from) >= 0 && timeIndex(r.to) >= 0 && timeIndex(r.from) >= timeIndex(r.to);
+      const av = st.availability || {};
+      if (badRange(av)) {
+        errors.push('En tu disponibilidad, la hora «hasta» debe ser después de la hora «desde».');
+        markInvalid(document.getElementById('field-avail-to'), true);
+      }
+      if (av.varies) {
+        Object.keys(av.perDay || {}).forEach((d) => {
+          if (badRange(av.perDay[d])) errors.push(`Disponibilidad del ${d}: la hora «hasta» debe ser después de «desde».`);
+        });
+      }
+
+      (fc.customFields || []).forEach((f) => {
+        if (f.hidden || !f.required || (f.privateOnly && !isPrivate)) return;
+        if (!String((st.extra || {})[f.id] || '').trim()) {
+          errors.push(`Completa: ${f.label}`);
+          markInvalid(document.getElementById(`custom-${f.id}`), true);
+        }
+      });
+
+      const box = document.getElementById('ficha-errors');
+      if (box) {
+        box.innerHTML = errors.length
+          ? `<strong>Revisa estos puntos antes de continuar:</strong><ul class="list-disc list-inside mt-1 space-y-0.5">${errors.map((e) => `<li>${escapeHtml(e)}</li>`).join('')}</ul>`
+          : '';
+        box.classList.toggle('hidden', !errors.length);
+      }
+      return errors;
+    }
+
+    // ---------- Burbuja de ayuda ----------
+    (function setupHelpPopover() {
+      let pinnedBtn = null;
+      const show = (btn) => {
+        const pop = document.getElementById('help-pop');
+        if (!pop) return;
+        pop.textContent = btn.getAttribute('data-help') || '';
+        pop.classList.remove('hidden');
+        const r = btn.getBoundingClientRect();
+        const w = pop.offsetWidth;
+        let left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+        let top = r.bottom + 8;
+        if (top + pop.offsetHeight > window.innerHeight - 8) top = r.top - pop.offsetHeight - 8;
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+      };
+      const hide = () => document.getElementById('help-pop')?.classList.add('hidden');
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest && e.target.closest('.help-btn');
+        if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (pinnedBtn === btn) {
+            pinnedBtn = null;
+            hide();
+          } else {
+            pinnedBtn = btn;
+            show(btn);
+          }
+          return;
+        }
+        pinnedBtn = null;
+        hide();
+      }, true);
+      document.addEventListener('mouseover', (e) => {
+        const btn = e.target.closest && e.target.closest('.help-btn');
+        if (btn) show(btn);
+      });
+      document.addEventListener('mouseout', (e) => {
+        const btn = e.target.closest && e.target.closest('.help-btn');
+        if (btn && !pinnedBtn) hide();
+      });
+      document.addEventListener('focusin', (e) => {
+        if (e.target.classList && e.target.classList.contains('help-btn')) show(e.target);
+      });
+      document.addEventListener('focusout', (e) => {
+        if (e.target.classList && e.target.classList.contains('help-btn') && !pinnedBtn) hide();
+      });
+      window.addEventListener('scroll', () => {
+        pinnedBtn = null;
+        hide();
+      }, { passive: true });
+    })();
+
+    // ---------- Editor de la ficha (Hub) ----------
+    function fcInput(path, value, opts = {}) {
+      const cls = 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm';
+      if (opts.textarea) {
+        return `<textarea data-fc-path="${path}" rows="${opts.rows || 2}" class="${cls}" placeholder="${escapeHtml(opts.placeholder || '')}">${escapeHtml(value || '')}</textarea>`;
+      }
+      return `<input type="text" data-fc-path="${path}" value="${escapeHtml(value || '')}" class="${cls}" placeholder="${escapeHtml(opts.placeholder || '')}" />`;
+    }
+
+    function fcCheck(path, checked, label) {
+      return `<label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer"><input type="checkbox" data-fc-path="${path}" ${checked ? 'checked' : ''} class="rounded border-slate-300" />${escapeHtml(label)}</label>`;
+    }
+
+    const FIELD_KEY_LABELS = {
+      program: 'Tipo de programa', intensity: 'Clases privadas por semana', fullName: 'Nombre', birthDate: 'Fecha de nacimiento',
+      phone: 'Teléfono', email: 'Correo', occupation: 'Ocupación', profile: 'Perfil profesional', barriers: 'Bloqueos (lista)',
+      barrierOther: 'Otro motivo', goals: 'Objetivos (lista)', goalOther: 'Otro objetivo', daysList: 'Días preferidos',
+      scheduleTime: 'Hora preferida', availability: 'Rango de disponibilidad', teacher: 'Profesor (admin)'
+    };
+
+    function renderFormEditor() {
+      const root = document.getElementById('form-editor');
+      if (!root) return;
+      const fc = appState.formConfig;
+      const card = 'p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3';
+      const t = fc.texts;
+
+      const textsHtml = `
+        <div class="${card}">
+          <div class="font-bold text-slate-900">Textos generales</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div><span class="block font-semibold text-slate-600 mb-1">Título</span>${fcInput('texts.title', t.title)}</div>
+            <div><span class="block font-semibold text-slate-600 mb-1">Subtítulo</span>${fcInput('texts.subtitle', t.subtitle)}</div>
+            <div><span class="block font-semibold text-slate-600 mb-1">Título del aviso</span>${fcInput('texts.warningTitle', t.warningTitle)}</div>
+            <div><span class="block font-semibold text-slate-600 mb-1">Texto del botón final</span>${fcInput('texts.submitButton', t.submitButton)}</div>
+            <div class="md:col-span-2"><span class="block font-semibold text-slate-600 mb-1">Texto del aviso (deja una línea en blanco entre párrafos)</span>${fcInput('texts.warningBody', t.warningBody, { textarea: true, rows: 4 })}</div>
+            <div><span class="block font-semibold text-slate-600 mb-1">Etiqueta «solo clases privadas»</span>${fcInput('texts.privateBadge', t.privateBadge)}</div>
+            <div><span class="block font-semibold text-slate-600 mb-1">Nota para programas grupales</span>${fcInput('texts.groupNotice', t.groupNotice)}</div>
+          </div>
+        </div>`;
+
+      const programsHtml = `
+        <div class="${card}">
+          <div class="font-bold text-slate-900">¿Qué programas son SOLO grupales?</div>
+          <p class="text-slate-500">Marca solo los programas que no incluyen ninguna clase privada (por ejemplo Talkasy Speak o Fluency desde cero). Con esos, el estudiante ve el aviso de programa grupal y puede omitir los campos de clases privadas. Los programas sin marcar (privados o mixtos, como Fluency Intensive) piden esos datos.</p>
+          <div class="flex flex-wrap gap-3">
+            ${(appState.catalogs.programs || [])
+              .map(
+                (p, i) => `<label class="inline-flex items-center gap-1.5 text-xs cursor-pointer"><input type="checkbox" data-group-program="${i}" ${isGroupOnlyProgram(p) ? 'checked' : ''} class="rounded border-slate-300" />${escapeHtml(p)}</label>`
+              )
+              .join('')}
+          </div>
+        </div>`;
+
+      const sectionOptions = (sel) => fc.sections.map((s) => `<option value="${s.key}" ${s.key === sel ? 'selected' : ''}>${escapeHtml((s.number ? s.number + '. ' : '') + s.title)}</option>`).join('');
+
+      const sectionsHtml = fc.sections
+        .map((sec, si) => {
+          const builtIn = Object.keys(fc.fields).filter((k) => fc.fields[k].section === sec.key);
+          const customs = (fc.customFields || []).map((f, i) => ({ f, i })).filter(({ f }) => f.section === sec.key);
+          const fieldRows = builtIn
+            .map((k) => {
+              const f = fc.fields[k];
+              const locked = LOCKED_FIELDS.includes(k);
+              return `
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wide text-slate-400">${escapeHtml(FIELD_KEY_LABELS[k] || k)}</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <div><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Pregunta / etiqueta</span>${fcInput(`fields.${k}.label`, f.label)}</div>
+                  <div><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Texto de ejemplo (placeholder)</span>${fcInput(`fields.${k}.placeholder`, f.placeholder)}</div>
+                  <div class="md:col-span-2"><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Ayuda (icono i)</span>${fcInput(`fields.${k}.help`, f.help, { textarea: true })}</div>
+                </div>
+                <div class="flex flex-wrap gap-4">
+                  ${k === 'teacher' ? '' : fcCheck(`fields.${k}.required`, f.required, 'Obligatorio')}
+                  ${k === 'teacher' || k === 'program' || k === 'fullName' ? '' : fcCheck(`fields.${k}.privateOnly`, f.privateOnly, 'Solo clases privadas')}
+                  ${locked ? '' : fcCheck(`fields.${k}.hidden`, f.hidden, 'Ocultar este campo')}
+                </div>
+              </div>`;
+            })
+            .join('');
+          const customRows = customs
+            .map(({ f, i }) => `
+              <div class="p-3 rounded-xl bg-white border border-indigo-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-500">Campo agregado</span>
+                  <button type="button" data-fc-action="deleteCustom" data-index="${i}" class="text-xs font-bold text-rose-700 hover:text-rose-900 cursor-pointer">Eliminar campo</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <div><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Pregunta / etiqueta</span>${fcInput(`customFields.${i}.label`, f.label)}</div>
+                  <div><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Tipo</span>
+                    <select data-fc-path="customFields.${i}.type" data-fc-rerender="1" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm">
+                      <option value="text" ${f.type === 'text' ? 'selected' : ''}>Texto corto</option>
+                      <option value="textarea" ${f.type === 'textarea' ? 'selected' : ''}>Texto largo</option>
+                      <option value="select" ${f.type === 'select' ? 'selected' : ''}>Lista de opciones</option>
+                    </select>
+                  </div>
+                  <div><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Sección</span>
+                    <select data-fc-path="customFields.${i}.section" data-fc-rerender="1" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm">${sectionOptions(f.section)}</select>
+                  </div>
+                  <div><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Texto de ejemplo</span>${fcInput(`customFields.${i}.placeholder`, f.placeholder)}</div>
+                  ${f.type === 'select' ? `<div class="md:col-span-2"><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Opciones (una por línea)</span>${fcInput(`customFields.${i}.optionsText`, (f.options || []).join('\n'), { textarea: true, rows: 3 })}</div>` : ''}
+                  <div class="md:col-span-2"><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Ayuda (icono i)</span>${fcInput(`customFields.${i}.help`, f.help, { textarea: true })}</div>
+                </div>
+                <div class="flex flex-wrap gap-4">
+                  ${fcCheck(`customFields.${i}.required`, f.required, 'Obligatorio')}
+                  ${fcCheck(`customFields.${i}.privateOnly`, f.privateOnly, 'Solo clases privadas')}
+                  ${fcCheck(`customFields.${i}.hidden`, f.hidden, 'Ocultar')}
+                </div>
+              </div>`)
+            .join('');
+          return `
+            <div class="${card}">
+              <div class="flex flex-wrap items-end gap-2">
+                <div class="w-16"><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Número</span>${fcInput(`sections.${si}.number`, sec.number, { placeholder: '—' })}</div>
+                <div class="flex-1 min-w-[12rem]"><span class="block text-[11px] font-semibold text-slate-500 mb-0.5">Título de la sección</span>${fcInput(`sections.${si}.title`, sec.title)}</div>
+                <div class="flex gap-1">
+                  <button type="button" data-fc-action="moveUp" data-index="${si}" ${si === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-bold disabled:opacity-30 cursor-pointer" title="Subir sección">▲</button>
+                  <button type="button" data-fc-action="moveDown" data-index="${si}" ${si === fc.sections.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 font-bold disabled:opacity-30 cursor-pointer" title="Bajar sección">▼</button>
+                </div>
+              </div>
+              <details class="group">
+                <summary class="cursor-pointer text-xs font-bold text-indigo-700">Editar preguntas de esta sección (${builtIn.length + customs.length})</summary>
+                <div class="mt-3 space-y-2">
+                  ${fieldRows}
+                  ${customRows}
+                  <button type="button" data-fc-action="addCustom" data-section="${sec.key}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white cursor-pointer">+ Agregar campo a esta sección</button>
+                </div>
+              </details>
+            </div>`;
+        })
+        .join('');
+
+      // Conservar qué secciones estaban abiertas
+      const openIdx = Array.from(root.querySelectorAll('details')).map((d, i) => (d.open ? i : -1)).filter((i) => i >= 0);
+      root.innerHTML = textsHtml + programsHtml + `<div class="font-bold text-slate-900 pt-1">Secciones y preguntas (en el orden en que aparecen)</div>` + sectionsHtml;
+      root.querySelectorAll('details').forEach((d, i) => {
+        if (openIdx.includes(i)) d.open = true;
+      });
+      return root;
+    }
+
+    function setByPath(obj, path, value) {
+      const parts = path.split('.');
+      let cur = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (cur[parts[i]] === undefined) return;
+        cur = cur[parts[i]];
+      }
+      cur[parts[parts.length - 1]] = value;
+    }
+
+    function onFormConfigChanged(rerenderEditor) {
+      persistState();
+      applyFormConfig();
+      if (rerenderEditor) renderFormEditor();
+    }
+
+    function handleFormEditorEvent(e) {
+      const el = e.target;
+      if (el.hasAttribute('data-group-program')) {
+        const p = appState.catalogs.programs[Number(el.getAttribute('data-group-program'))];
+        const current = Array.isArray(appState.catalogs.groupPrograms) ? appState.catalogs.groupPrograms : DEFAULT_CATALOGS.groupPrograms;
+        const list = current.filter((g) => normalizeName(g) !== normalizeName(p));
+        if (el.checked) list.push(p);
+        appState.catalogs.groupPrograms = list;
+        onFormConfigChanged(false);
+        return;
+      }
+      const path = el.getAttribute('data-fc-path');
+      if (!path) return;
+      let value = el.type === 'checkbox' ? el.checked : el.value;
+      if (path.endsWith('.optionsText')) {
+        setByPath(appState.formConfig, path.replace('.optionsText', '.options'), String(value).split('\n').map((s) => s.trim()).filter(Boolean));
+      } else {
+        setByPath(appState.formConfig, path, value);
+      }
+      onFormConfigChanged(el.hasAttribute('data-fc-rerender'));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.getElementById('form-editor');
+      if (!root) return;
+      root.addEventListener('input', (e) => {
+        if (e.target.type !== 'checkbox' && e.target.tagName !== 'SELECT') handleFormEditorEvent(e);
+      });
+      root.addEventListener('change', (e) => {
+        if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') handleFormEditorEvent(e);
+      });
+      root.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-fc-action]');
+        if (!btn) return;
+        const fc = appState.formConfig;
+        const action = btn.getAttribute('data-fc-action');
+        const idx = Number(btn.getAttribute('data-index'));
+        if (action === 'moveUp' && idx > 0) {
+          [fc.sections[idx - 1], fc.sections[idx]] = [fc.sections[idx], fc.sections[idx - 1]];
+        } else if (action === 'moveDown' && idx < fc.sections.length - 1) {
+          [fc.sections[idx + 1], fc.sections[idx]] = [fc.sections[idx], fc.sections[idx + 1]];
+        } else if (action === 'addCustom') {
+          fc.customFields.push({
+            id: 'cf_' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+            section: btn.getAttribute('data-section'),
+            label: 'Nueva pregunta',
+            type: 'text',
+            help: '',
+            placeholder: '',
+            options: [],
+            required: false,
+            privateOnly: false,
+            hidden: false
+          });
+        } else if (action === 'deleteCustom') {
+          const f = fc.customFields[idx];
+          if (!f || !confirm(`¿Eliminar el campo «${f.label}» de la ficha? Las respuestas ya enviadas se conservan en Google Sheets.`)) return;
+          fc.customFields.splice(idx, 1);
+        } else {
+          return;
+        }
+        onFormConfigChanged(true);
+      });
+    });
+
+    function resetFormConfig() {
+      if (!confirm('¿Restaurar todos los textos, preguntas y orden originales de la ficha? Los registros de estudiantes no se tocan.')) return;
+      const customs = appState.formConfig.customFields || [];
+      appState.formConfig = cloneDeep(DEFAULT_FORM_CONFIG);
+      if (customs.length && confirm('¿Conservar los campos que agregaste?')) appState.formConfig.customFields = customs;
+      onFormConfigChanged(true);
+      showToast('Ficha restaurada en este navegador. Pulsa «Guardar Ficha para Todos» para publicarla.');
+    }
+
+    /** POST a Apps Script leyendo la respuesta JSON. */
+    async function postToScript(payload) {
+      const url = (appState.settings.appsScriptUrl || '').trim();
+      if (!url) throw new Error('Falta la URL de Google Apps Script.');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
     let appState = {
       catalogs: JSON.parse(JSON.stringify(DEFAULT_CATALOGS)),
+      formConfig: JSON.parse(JSON.stringify(DEFAULT_FORM_CONFIG)),
       students: [],
       currentStudentId: null,
       settings: { ...APPS_SCRIPT_DEFAULT_CONFIG }
@@ -1605,9 +2270,17 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
                 ...JSON.parse(JSON.stringify(DEFAULT_CATALOGS)),
                 ...parsed.catalogs
               };
+              // Listas antiguas que ya no se usan en la ficha
+              delete appState.catalogs.intensities;
+              delete appState.catalogs.statuses;
+            }
+            if (parsed.formConfig) {
+              appState.formConfig = mergeFormConfig(parsed.formConfig);
             }
             if (Array.isArray(parsed.students)) {
-              appState.students = parsed.students;
+              appState.students = parsed.students
+                .filter((s) => s && isSafeId(s.id))
+                .map((s) => ({ ...newStudentObject(s.id), ...s }));
             }
             if (parsed.currentStudentId) {
               appState.currentStudentId = parsed.currentStudentId;
@@ -1621,6 +2294,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
                 googleSheetUrl: parsed.settings.googleSheetUrl || APPS_SCRIPT_DEFAULT_CONFIG.googleSheetUrl,
                 publicAppUrl: parsed.settings.publicAppUrl || APPS_SCRIPT_DEFAULT_CONFIG.publicAppUrl
               };
+              delete appState.settings.adminPin; // el PIN ya no se guarda en el navegador
             }
           }
         }
@@ -1644,26 +2318,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
 
     function ensureInitialStudent() {
       if (!Array.isArray(appState.students) || appState.students.length === 0) {
-        const initial = {
-          id: createStudentId(),
-          fullName: '',
-          birthDate: '',
-          occupation: '',
-          profile: '',
-          program: appState.catalogs.programs[0] || 'Programa Privado',
-          intensity: appState.catalogs.intensities[0] || '1 Clase / Semana',
-          status: appState.catalogs.statuses[0] || 'Activo',
-          daysCount: '',
-          daysList: '',
-          scheduleTime: '',
-          teacher: '',
-          barriers: [],
-          barrierOther: '',
-          goals: [],
-          goalOther: '',
-          assessment: null,
-          updatedAt: new Date().toISOString()
-        };
+        const initial = newStudentObject();
         appState.students = [initial];
         appState.currentStudentId = initial.id;
       } else if (!appState.currentStudentId || !appState.students.some((s) => s.id === appState.currentStudentId)) {
@@ -1677,21 +2332,22 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
     }
 
     function populateSelects() {
-      const fillSelect = (id, options) => {
+      const fillSelect = (id, options, emptyLabel) => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const currentVal = sel.value;
-        sel.innerHTML = (options || [])
-          .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
-          .join('');
+        sel.innerHTML =
+          `<option value="">${escapeHtml(emptyLabel)}</option>` +
+          (options || [])
+            .map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
+            .join('');
         if (currentVal && (options || []).includes(currentVal)) {
           sel.value = currentVal;
         }
       };
 
-      fillSelect('field-program', appState.catalogs.programs);
-      fillSelect('field-intensity', appState.catalogs.intensities);
-      fillSelect('field-status', appState.catalogs.statuses);
+      fillSelect('field-program', appState.catalogs.programs, 'Selecciona tu programa');
+      fillSelect('field-intensity', appState.catalogs.privateClasses, 'Selecciona (solo si tu plan incluye clases privadas)');
     }
 
     function renderCheckboxGroup(containerId, items, selectedList, groupType) {
@@ -1734,31 +2390,39 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         appState.catalogs.programs.push(st.program);
         populateSelects();
       }
-      if (st.intensity && !appState.catalogs.intensities.includes(st.intensity)) {
-        appState.catalogs.intensities.push(st.intensity);
-        populateSelects();
-      }
-      if (st.status && !appState.catalogs.statuses.includes(st.status)) {
-        appState.catalogs.statuses.push(st.status);
-        populateSelects();
+      if (st.intensity && !appState.catalogs.privateClasses.includes(st.intensity)) {
+        // valor de un registro anterior (p. ej. "2 Clases / Semana"): se muestra tal cual
+        const sel = document.getElementById('field-intensity');
+        if (sel) sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(st.intensity)}">${escapeHtml(st.intensity)}</option>`);
       }
 
-      setVal('field-program', st.program || appState.catalogs.programs[0]);
-      setVal('field-intensity', st.intensity || appState.catalogs.intensities[0]);
-      setVal('field-status', st.status || appState.catalogs.statuses[0]);
+      setVal('field-program', st.program);
+      setVal('field-intensity', st.intensity);
       setVal('field-fullname', st.fullName);
       setVal('field-birthdate', st.birthDate);
       setVal('field-occupation', st.occupation);
       setVal('field-profile', st.profile);
+      setVal('field-email', st.email);
+      fillPhoneCodes(st.phoneCode || '+1');
+      setVal('field-phone-number', st.phoneNumber || (st.phone && !st.phoneCode ? st.phone : ''));
       setVal('field-barrier-other', st.barrierOther);
       setVal('field-goal-other', st.goalOther);
-      setVal('field-days-count', st.daysCount);
-      setVal('field-days-list', st.daysList);
-      setVal('field-schedule-time', st.scheduleTime);
       setVal('field-teacher', st.teacher);
+
+      renderDaysChips(parseDaysList(st.daysList));
+      fillTimeSelect(document.getElementById('field-schedule-time'), st.scheduleTime || '', 'Selecciona una hora');
+      const av = st.availability || { from: '', to: '', varies: false, perDay: {} };
+      fillTimeSelect(document.getElementById('field-avail-from'), av.from || '', 'Desde');
+      fillTimeSelect(document.getElementById('field-avail-to'), av.to || '', 'Hasta');
+      const variesEl = document.getElementById('field-avail-varies');
+      if (variesEl) variesEl.checked = Boolean(av.varies);
+      renderAvailabilityPerDay();
 
       renderCheckboxGroup('barriers-checkbox-list', appState.catalogs.barriers, st.barriers, 'barrier');
       renderCheckboxGroup('goals-checkbox-list', appState.catalogs.goals, st.goals, 'goal');
+      applyFormConfig();
+      const errBox = document.getElementById('ficha-errors');
+      if (errBox) errBox.classList.add('hidden');
 
       listeningAnswers = {};
       mcAnswers = {};
@@ -1809,19 +2473,31 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       const st = getCurrentStudent();
       if (!st) return;
 
-      st.program = document.getElementById('field-program')?.value || st.program;
-      st.intensity = document.getElementById('field-intensity')?.value || st.intensity;
-      st.status = document.getElementById('field-status')?.value || st.status;
+      st.program = document.getElementById('field-program')?.value || '';
+      st.programIncludesPrivate = programIncludesPrivate(st.program);
+      st.intensity = document.getElementById('field-intensity')?.value || '';
       st.fullName = (document.getElementById('field-fullname')?.value || '').trim();
       st.birthDate = document.getElementById('field-birthdate')?.value || '';
       st.occupation = (document.getElementById('field-occupation')?.value || '').trim();
       st.profile = (document.getElementById('field-profile')?.value || '').trim();
+      st.email = (document.getElementById('field-email')?.value || '').trim();
+      st.phoneCode = document.getElementById('field-phone-code')?.value ?? '+1';
+      st.phoneNumber = (document.getElementById('field-phone-number')?.value || '').trim();
+      st.phone = buildPhone(st.phoneCode, st.phoneNumber);
       st.barrierOther = (document.getElementById('field-barrier-other')?.value || '').trim();
       st.goalOther = (document.getElementById('field-goal-other')?.value || '').trim();
-      st.daysCount = (document.getElementById('field-days-count')?.value || '').trim();
-      st.daysList = (document.getElementById('field-days-list')?.value || '').trim();
-      st.scheduleTime = (document.getElementById('field-schedule-time')?.value || '').trim();
-      st.teacher = (document.getElementById('field-teacher')?.value || '').trim();
+      const days = Array.from(document.querySelectorAll('input[data-group="day"]:checked')).map((el) => el.value);
+      st.daysList = days.join(', ');
+      st.daysCount = days.length ? `${days.length} ${days.length === 1 ? 'día' : 'días'}` : '';
+      st.scheduleTime = document.getElementById('field-schedule-time')?.value || '';
+      st.availability = readAvailabilityFromForm(st.availability);
+      if (!isStudentView && isAdminUnlocked) {
+        st.teacher = (document.getElementById('field-teacher')?.value || '').trim();
+      }
+      st.extra = { ...(st.extra || {}) };
+      document.querySelectorAll('[data-custom-input]').forEach((el) => {
+        st.extra[el.getAttribute('data-custom-input')] = (el.value || '').trim();
+      });
 
       st.barriers = Array.from(document.querySelectorAll('input[data-group="barrier"]:checked')).map((el) => el.value);
       st.goals = Array.from(document.querySelectorAll('input[data-group="goal"]:checked')).map((el) => el.value);
@@ -1932,7 +2608,8 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       saContext = {
         studentId: (params.get('studentId') || 'STU-NEW').trim(),
         studentName: (params.get('studentName') || 'Estudiante TALKASY').trim(),
-        scriptUrl: (params.get('scriptUrl') || appState.settings.appsScriptUrl || APPS_SCRIPT_DEFAULT_CONFIG.appsScriptUrl || '').trim(),
+        // La dirección del script sale del código, no del enlace, para que nadie pueda desviar los audios
+        scriptUrl: (appState.settings.appsScriptUrl || APPS_SCRIPT_DEFAULT_CONFIG.appsScriptUrl || params.get('scriptUrl') || '').trim(),
         driveFolder: (params.get('driveFolder') || appState.settings.driveFolderUrl || '').trim(),
         sheetUrl: (params.get('sheetUrl') || appState.settings.googleSheetUrl || '').trim()
       };
@@ -2290,6 +2967,12 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
 
     function saveFichaAndGoExam() {
       syncFormToCurrentStudent();
+      const errors = validateFicha();
+      if (errors.length) {
+        document.getElementById('ficha-errors')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Revisa los campos marcados antes de continuar.');
+        return;
+      }
       showToast('Ficha guardada. Pasando al Examen de Nivelación.');
       switchTab('examen');
     }
@@ -2675,14 +3358,24 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       const fullName = st.fullName || 'Nuevo Estudiante';
       document.getElementById('rep-fullname').textContent = fullName;
       document.getElementById('rep-meta').textContent =
-        `ID: ${st.id} · Programa: ${st.program || '-'} · Intensidad: ${st.intensity || '-'} · Estatus: ${st.status || '-'}`;
+        `ID: ${st.id} · Programa: ${st.program || '-'} · Clases privadas: ${st.intensity || (programIncludesPrivate(st.program) ? 'Sin indicar' : 'No aplica')}`;
 
       document.getElementById('rep-birthdate').textContent = `Fecha de nacimiento: ${st.birthDate || 'No indicada'}`;
       document.getElementById('rep-occupation').textContent = `Ocupación: ${st.occupation || 'No indicada'}`;
       document.getElementById('rep-profile').textContent = `Perfil profesional: ${st.profile || 'No indicado'}`;
+      document.getElementById('rep-phone').textContent = `Teléfono: ${st.phone || 'No indicado'}`;
+      document.getElementById('rep-email').textContent = `Correo: ${st.email || 'No indicado'}`;
+      const extraBox = document.getElementById('rep-extra');
+      if (extraBox) {
+        extraBox.innerHTML = (appState.formConfig.customFields || [])
+          .filter((f) => (st.extra || {})[f.id])
+          .map((f) => `<p>${escapeHtml(f.label)}: ${escapeHtml(st.extra[f.id])}</p>`)
+          .join('');
+      }
 
-      const scheduleText = [st.daysCount, st.daysList, st.scheduleTime].filter(Boolean).join(' · ') || 'Por definir';
-      document.getElementById('rep-schedule').textContent = `Horario / Días: ${scheduleText}`;
+      const scheduleText = [st.daysList, st.scheduleTime ? `preferencia ${st.scheduleTime}` : ''].filter(Boolean).join(' · ') || 'Por definir';
+      document.getElementById('rep-schedule').textContent = `Días / hora preferida: ${scheduleText}`;
+      document.getElementById('rep-availability').textContent = `Disponibilidad: ${availabilitySummary(st.availability) || 'No indicada'}`;
       document.getElementById('rep-teacher').textContent = `Profesor asignado: ${st.teacher || 'Por asignar'}`;
       document.getElementById('rep-drive').textContent =
         `Carpeta Drive: ${st.driveFolderUrl || appState.settings.driveFolderUrl || 'Configurada en Hub'}`;
@@ -2776,21 +3469,30 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       if (modal) modal.classList.add('hidden');
     }
 
-    function verifyAdminPin() {
+    async function verifyAdminPin() {
       const entered = (document.getElementById('admin-pin-entry')?.value || '').trim();
-      const expected = appState.settings.adminPin || 'TALKASY2026';
-      if (entered === expected) {
+      const errEl = document.getElementById('admin-pin-error');
+      if (!entered) return;
+      let ok = false;
+      try {
+        const result = await postToScript({ action: 'adminLogin', pin: entered });
+        ok = Boolean(result && result.ok);
+        if (errEl) errEl.textContent = 'PIN incorrecto. Intenta nuevamente.';
+      } catch (err) {
+        if (errEl) errEl.textContent = 'No se pudo comprobar el PIN: revisa tu conexión o la URL del Apps Script.';
+      }
+      if (ok) {
+        adminSessionPin = entered;
         isAdminUnlocked = true;
         isStudentView = false;
         closeAdminModal();
         applyRoleUi();
         renderStudentsHub();
         renderCatalogManager();
+        renderFormEditor();
         switchTab('hub');
         showToast('Modo Administrador desbloqueado.');
-        if (appState.settings.appsScriptUrl) {
-          syncFromAppsScript();
-        }
+        syncFromAppsScript();
       } else {
         document.getElementById('admin-pin-error')?.classList.remove('hidden');
       }
@@ -2850,31 +3552,20 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
           teacherInput.classList.remove('bg-white');
         }
       }
+      applyRoleUiToTeacher();
       renderConsolidatedReport();
     }
 
+    /**
+     * Enlace corto: https://talkasy-hub.github.io/Talkasy/?id=STU-1234
+     * Las direcciones de Apps Script, Drive y Sheets ya están en el código,
+     * así que el enlace solo necesita el ID del estudiante.
+     * Los enlaces largos antiguos (?mode=student&student=...&cfg=...) siguen funcionando.
+     */
     function buildStudentShareUrl(studentId) {
       const base = (appState.settings.publicAppUrl || '').trim();
-      const root = base
-        ? base.replace(/\/+$/, '')
-        : (window.location.origin + window.location.pathname);
-      const sep = root.includes('?') ? '&' : '?';
-      let url = `${root}${sep}mode=student&student=${encodeURIComponent(studentId)}`;
-
-      if (appState.settings.appsScriptUrl) {
-        try {
-          const miniCfg = {
-            u: appState.settings.appsScriptUrl,
-            d: appState.settings.driveFolderUrl || '',
-            s: appState.settings.googleSheetUrl || ''
-          };
-          const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(miniCfg))));
-          url += `&cfg=${encodeURIComponent(b64)}`;
-        } catch (err) {
-          // Mantener URL base si falla btoa
-        }
-      }
-      return url;
+      const root = base ? base.split('?')[0].split('#')[0] : window.location.origin + window.location.pathname;
+      return `${root}?id=${encodeURIComponent(studentId)}`;
     }
 
     function updateStudentShareLinkBar() {
@@ -2954,26 +3645,9 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
     }
 
     function createNewStudentFromHub() {
-      const st = {
-        id: createStudentId(),
-        fullName: '',
-        birthDate: '',
-        occupation: '',
-        profile: '',
-        program: appState.catalogs.programs[0] || 'Programa Privado',
-        intensity: appState.catalogs.intensities[0] || '1 Clase / Semana',
-        status: appState.catalogs.statuses[0] || 'Activo',
-        daysCount: '',
-        daysList: '',
-        scheduleTime: '',
-        teacher: '',
-        barriers: [],
-        barrierOther: '',
-        goals: [],
-        goalOther: '',
-        assessment: null,
-        updatedAt: new Date().toISOString()
-      };
+      let id = createStudentId();
+      while (appState.students.some((s) => s.id === id)) id = createStudentId();
+      const st = newStudentObject(id);
       appState.students.unshift(st);
       appState.currentStudentId = st.id;
       persistState();
@@ -3044,8 +3718,9 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">${escapeHtml(levelText)}</span>
                 </div>
                 <p class="text-xs text-slate-600">
-                  ${escapeHtml(s.program || '-')} · ${escapeHtml(s.intensity || '-')} · Estatus: ${escapeHtml(s.status || '-')}
+                  ${escapeHtml(s.program || '-')} · ${escapeHtml(s.intensity || 'Sin clases privadas')}${s.phone ? ' · ' + escapeHtml(s.phone) : ''}${s.email ? ' · ' + escapeHtml(s.email) : ''}
                 </p>
+                ${availabilitySummary(s.availability) ? `<p class="text-[11px] text-slate-600">Disponible: ${escapeHtml(availabilitySummary(s.availability))}</p>` : ''}
                 <p class="text-[11px] text-slate-500 break-all">Drive: ${escapeHtml(folderText)}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -3111,6 +3786,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         `
         )
         .join('');
+      renderFormEditor();
     }
 
     function addCatalogOption() {
@@ -3169,49 +3845,53 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         if (!silent) showToast('Configura primero la URL de Google Apps Script.');
         return;
       }
-      const bodyStr = JSON.stringify({
-        action: 'saveConfig',
-        catalogs: appState.catalogs,
-        googleSheetUrl: appState.settings.googleSheetUrl || '',
-        driveFolderUrl: appState.settings.driveFolderUrl || ''
-      });
-      try {
-        await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: bodyStr
-        });
-        if (!silent) showToast('Opciones guardadas en Google Sheets.');
-      } catch (err) {
-        try {
-          await fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: bodyStr
-          });
-          if (!silent) showToast('Opciones enviadas a Google Sheets.');
-        } catch (e2) {
-          if (!silent) showToast('No se pudieron sincronizar las opciones con Google Sheets.');
-        }
+      if (!adminSessionPin) {
+        if (!silent) showToast('Entra a Modo Administrador para guardar la ficha.');
+        return;
       }
+      try {
+        const result = await postToScript({
+          action: 'saveConfig',
+          pin: adminSessionPin,
+          catalogs: appState.catalogs,
+          formConfig: appState.formConfig
+        });
+        if (result && result.ok) {
+          if (!silent) showToast('Ficha y opciones guardadas. Los estudiantes ya ven los cambios.');
+        } else {
+          showToast('No se guardó: ' + ((result && result.error) || 'error de Google Apps Script'));
+        }
+      } catch (err) {
+        showToast('No se pudieron guardar los cambios en Google Sheets. Revisa tu conexión.');
+      }
+    }
+
+    /** Aplica catálogos y configuración de la ficha que vienen de Google Sheets. */
+    function applyCloudConfig(data) {
+      if (!data || !data.ok) return false;
+      let changed = false;
+      if (data.catalogs && typeof data.catalogs === 'object') {
+        appState.catalogs = { ...appState.catalogs, ...data.catalogs };
+        delete appState.catalogs.intensities;
+        delete appState.catalogs.statuses;
+        changed = true;
+      }
+      if (data.formConfig && typeof data.formConfig === 'object' && Object.keys(data.formConfig).length) {
+        appState.formConfig = mergeFormConfig(data.formConfig);
+        changed = true;
+      }
+      return changed;
     }
 
     async function fetchCloudCatalogs() {
       const url = (appState.settings.appsScriptUrl || '').trim();
       if (!url) return;
       try {
-        const sheetParam = encodeURIComponent(appState.settings.googleSheetUrl || '');
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(sheetParam ? `${url}${sep}sheetId=${sheetParam}` : url);
+        const res = await fetch(url);
         const data = await res.json();
-        if (data && data.ok && data.catalogs && typeof data.catalogs === 'object') {
-          appState.catalogs = {
-            ...appState.catalogs,
-            ...data.catalogs
-          };
+        if (applyCloudConfig(data)) {
+          syncFormToCurrentStudent();
           persistState();
-          populateSelects();
           loadStudentToForm(getCurrentStudent());
         }
       } catch (err) {
@@ -3224,7 +3904,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       document.getElementById('drive-folder-url').value = appState.settings.driveFolderUrl || '';
       document.getElementById('google-sheet-url').value = appState.settings.googleSheetUrl || '';
       document.getElementById('public-app-url').value = appState.settings.publicAppUrl || '';
-      document.getElementById('admin-pin-input').value = appState.settings.adminPin || 'TALKASY2026';
       document.getElementById('auto-send-webhook').checked = Boolean(appState.settings.autoSendWebhook);
     }
 
@@ -3233,8 +3912,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       appState.settings.driveFolderUrl = (document.getElementById('drive-folder-url')?.value || '').trim();
       appState.settings.googleSheetUrl = (document.getElementById('google-sheet-url')?.value || '').trim();
       appState.settings.publicAppUrl = (document.getElementById('public-app-url')?.value || '').trim();
-      const pinVal = (document.getElementById('admin-pin-input')?.value || '').trim();
-      if (pinVal) appState.settings.adminPin = pinVal;
       appState.settings.autoSendWebhook = Boolean(document.getElementById('auto-send-webhook')?.checked);
       persistState();
       updateStudentShareLinkBar();
@@ -3247,12 +3924,22 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         return;
       }
 
-      const payloadStr = JSON.stringify({
-        student: studentObj,
-        assessment: studentObj.assessment || null,
-        driveFolderUrl: appState.settings.driveFolderUrl || '',
-        googleSheetUrl: appState.settings.googleSheetUrl || ''
+      // Campos agregados desde el Hub: se envían como «Pregunta: respuesta»
+      const extraByLabel = {};
+      (appState.formConfig.customFields || []).forEach((f) => {
+        const v = (studentObj.extra || {})[f.id];
+        if (v) extraByLabel[f.label] = v;
       });
+      const payload = {
+        student: {
+          ...studentObj,
+          programIncludesPrivate: programIncludesPrivate(studentObj.program),
+          extra: extraByLabel
+        },
+        assessment: studentObj.assessment || null
+      };
+      if (adminSessionPin && !isStudentView) payload.pin = adminSessionPin; // permite guardar el profesor asignado
+      const payloadStr = JSON.stringify(payload);
 
       showToast('Enviando ficha y audio a Google Drive y Google Sheets...');
 
@@ -3294,9 +3981,10 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
     function submitStudentTemplateFinal() {
       syncFormToCurrentStudent();
       const st = getCurrentStudent();
-      if (!st.fullName) {
-        showToast('Por favor escribe tu nombre completo antes de enviar.');
+      if (!st.fullName || validateFicha().length) {
+        showToast('Revisa tu ficha: faltan datos o hay campos con formato incorrecto.');
         switchTab('ficha');
+        validateFicha();
         return;
       }
       sendStudentToAppsScript(st);
@@ -3313,25 +4001,38 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         showToast('Configura primero la URL Web App de Google Apps Script.');
         return;
       }
+      if (!adminSessionPin) {
+        showToast('Entra a Modo Administrador para ver los registros.');
+        return;
+      }
       try {
-        const sheetParam = encodeURIComponent(appState.settings.googleSheetUrl || '');
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(sheetParam ? `${url}${sep}sheetId=${sheetParam}` : url);
-        const data = await res.json();
+        const data = await postToScript({ action: 'getStudents', pin: adminSessionPin });
+        if (data && !data.ok) {
+          showToast('Google Apps Script respondió: ' + (data.error || 'error') + '. ¿Publicaste la versión nueva del script?');
+          return;
+        }
 
-        if (data && data.ok && data.catalogs && typeof data.catalogs === 'object') {
-          appState.catalogs = {
-            ...appState.catalogs,
-            ...data.catalogs
-          };
+        if (applyCloudConfig(data)) {
           populateSelects();
+          applyFormConfig();
+          renderFormEditor();
         }
 
         if (data && data.ok && Array.isArray(data.rows) && data.rows.length > 1) {
           const rows = data.rows.slice(1);
           rows.forEach((r) => {
             const id = String(r[1] || '').trim();
-            if (!id) return;
+            if (!id || !isSafeId(id)) return;
+            const sheetAvail = parseAvailabilityFromSheet(String(r[28] || ''), String(r[29] || ''));
+            let sheetExtra = {};
+            try {
+              const byLabel = r[30] ? JSON.parse(String(r[30])) : {};
+              (appState.formConfig.customFields || []).forEach((f) => {
+                if (byLabel[f.label]) sheetExtra[f.id] = String(byLabel[f.label]);
+              });
+            } catch (e) {
+              sheetExtra = {};
+            }
             const calcLvl = String(r[9] || '').trim();
             const placeLvl = String(r[10] || '').trim();
             const audioDriveUrl = String(r[14] || '').trim();
@@ -3359,11 +4060,18 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
             let st = appState.students.find((item) => item.id === id);
             if (!st) {
               st = {
+                ...newStudentObject(id),
                 id,
                 fullName: String(r[2] || ''),
-                program: String(r[3] || appState.catalogs.programs[0]),
-                intensity: String(r[4] || appState.catalogs.intensities[0]),
-                status: String(r[5] || appState.catalogs.statuses[0]),
+                program: String(r[3] || ''),
+                intensity: String(r[4] || ''),
+                status: String(r[5] || ''),
+                phone: String(r[25] || ''),
+                phoneCode: '',
+                phoneNumber: String(r[25] || ''),
+                email: String(r[26] || ''),
+                availability: sheetAvail,
+                extra: sheetExtra,
                 daysCount: String(r[6] || ''),
                 daysList: String(r[7] || ''),
                 scheduleTime: String(r[8] || ''),
@@ -3383,6 +4091,14 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
               st.program = String(r[3] || st.program || '');
               st.intensity = String(r[4] || st.intensity || '');
               st.status = String(r[5] || st.status || '');
+              if (r[25] && !st.phone) {
+                st.phone = String(r[25]);
+                st.phoneCode = '';
+                st.phoneNumber = String(r[25]);
+              }
+              if (r[26] && !st.email) st.email = String(r[26]);
+              if ((r[28] || r[29]) && !availabilitySummary(st.availability)) st.availability = sheetAvail;
+              if (Object.keys(sheetExtra).length) st.extra = { ...sheetExtra, ...(st.extra || {}) };
               st.driveFolderUrl = String(r[15] || st.driveFolderUrl || '');
               st.teacher = String(r[21] || st.teacher || '');
               if (rebuiltAssessment && !st.assessment) {
@@ -3424,32 +4140,16 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
 
       ensureInitialStudent();
 
-      const studentParam = params.get('student');
+      // ?id=STU-1234 (enlace corto) o ?student=STU-1234 (enlaces antiguos)
+      const rawParam = (params.get('id') || params.get('student') || '').trim();
+      const studentParam = isSafeId(rawParam) ? rawParam : '';
+      if (rawParam && !studentParam) showToast('El enlace no es válido. Pide uno nuevo a TALKASY.');
       if (studentParam) {
         const existing = appState.students.find((s) => s.id === studentParam);
         if (existing) {
           appState.currentStudentId = existing.id;
         } else {
-          const newSt = {
-            id: studentParam,
-            fullName: '',
-            birthDate: '',
-            occupation: '',
-            profile: '',
-            program: appState.catalogs.programs[0] || 'Programa Privado',
-            intensity: appState.catalogs.intensities[0] || '1 Clase / Semana',
-            status: appState.catalogs.statuses[0] || 'Activo',
-            daysCount: '',
-            daysList: '',
-            scheduleTime: '',
-            teacher: '',
-            barriers: [],
-            barrierOther: '',
-            goals: [],
-            goalOther: '',
-            assessment: null,
-            updatedAt: new Date().toISOString()
-          };
+          const newSt = newStudentObject(studentParam);
           appState.students.unshift(newSt);
           appState.currentStudentId = newSt.id;
         }
