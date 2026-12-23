@@ -495,7 +495,8 @@
                   class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
-<div data-field-wrap="otherSchedule" class="md:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+
+              <div data-field-wrap="otherSchedule" class="md:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <label data-field-label="otherSchedule" class="block text-xs sm:text-sm font-bold text-slate-800">¿Qué otros días y horas también te funcionan?</label>
                 <p class="text-xs text-slate-500">Mientras más opciones nos des, más fácil será encontrar el profesor ideal para ti.</p>
                 <div id="other-days-checkbox-list" class="flex flex-wrap gap-2 text-xs sm:text-sm"></div>
@@ -505,6 +506,7 @@
                   Solo puedo en los días y la hora que ya elegí
                 </label>
               </div>
+
               <div data-field-wrap="availability" class="md:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <label data-field-label="availability" class="block text-xs sm:text-sm font-bold text-slate-800">¿En qué horario estás disponible para recibir clases?</label>
                 <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
@@ -800,6 +802,7 @@
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
             <div class="font-bold text-slate-900">2. Horario y Asignación</div>
             <p id="rep-schedule" class="text-slate-600"></p>
+            <p id="rep-other-schedule" class="text-slate-600"></p>
             <p id="rep-availability" class="text-slate-600"></p>
             <p id="rep-teacher" class="text-slate-600"></p>
             <p id="rep-drive" class="text-slate-600 break-all"></p>
@@ -1137,13 +1140,13 @@
   <script>
     const STORAGE_KEY = 'talkasy_nivelacion_state_v1';
 
-const APPS_SCRIPT_DEFAULT_CONFIG = {
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbwLQh7TxKhBcgrNkrbngV6rRrCXuD5LuliiOWvzax2ac_Kugt4svLwzqMWGlS7cJwK2/exec',
-  driveFolderUrl: 'https://drive.google.com/drive/u/0/folders/1mM43XrjUdO7NnB3sJUvtYUKwoeDR8-PJ',
-  googleSheetUrl: 'https://docs.google.com/spreadsheets/d/19V5cYBUt0FWG3HC4W06KFovAIk8sMczTSO1We0zDuEM/edit?pli=1&gid=725405999#gid=725405999',
-  publicAppUrl: 'https://talkasy-hub.github.io/Talkasy/',
-  autoSendWebhook: true
-};
+    const APPS_SCRIPT_DEFAULT_CONFIG = {
+      appsScriptUrl: 'https://script.google.com/macros/s/AKfycbwLQh7TxKhBcgrNkrbngV6rRrCXuD5LuliiOWvzax2ac_Kugt4svLwzqMWGlS7cJwK2/exec',
+      driveFolderUrl: 'https://drive.google.com/drive/u/0/folders/1mM43XrjUdO7NnB3sJUvtYUKwoeDR8-PJ',
+      googleSheetUrl: 'https://docs.google.com/spreadsheets/d/19V5cYBUt0FWG3HC4W06KFovAIk8sMczTSO1We0zDuEM/edit?pli=1&gid=725405999#gid=725405999',
+      publicAppUrl: 'https://talkasy-hub.github.io/Talkasy/',
+      autoSendWebhook: true
+    };
 
     const DEFAULT_CATALOGS = {
       programs: [
@@ -1155,8 +1158,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         'Inglés para Call Center',
         'Domingo Grupal'
       ],
-      // Programas SOLO grupales (se marcan en el Editor de la Ficha).
-      // Cualquier otro programa (privado o mixto, como Fluency Intensive) pide los datos de clases privadas.
       groupPrograms: [
         'Talkasy Speak',
         'Fluency desde cero',
@@ -1441,6 +1442,12 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         goalOther: { section: 'diagnosis', label: 'Otro objetivo / meta personal:', help: 'Si tienes una meta concreta, escríbela aquí.', placeholder: 'Ej. Entrevista en inglés, mudanza, certificación...' },
         daysList: { section: 'schedule', label: '¿Qué días prefieres recibir tus clases?', help: 'Marca todos los días en los que te gustaría tomar clase. Puedes elegir más de uno.', privateOnly: true },
         scheduleTime: { section: 'schedule', label: '¿A qué hora prefieres tus clases?', help: 'Elige tu horario ideal para empezar la clase.', privateOnly: true },
+        otherSchedule: {
+          section: 'schedule',
+          label: '¿Qué otros días y horas también te funcionan?',
+          help: 'Mientras más opciones nos des, más fácil será encontrar el profesor ideal para ti.',
+          privateOnly: true
+        },
         availability: {
           section: 'schedule',
           label: '¿En qué horario estás disponible para recibir clases?',
@@ -1452,7 +1459,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       customFields: []
     };
 
-    // Campos que no se pueden ocultar porque el sistema los necesita
     const LOCKED_FIELDS = ['program', 'fullName', 'teacher'];
 
     const PHONE_CODES = [
@@ -1517,6 +1523,8 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         daysCount: '',
         daysList: '',
         scheduleTime: '',
+        otherDays: {},
+        onlyChosenDays: false,
         availability: { from: '', to: '', varies: false, perDay: {} },
         teacher: '',
         barriers: [],
@@ -1533,7 +1541,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       return JSON.parse(JSON.stringify(obj));
     }
 
-    /** Une la configuración guardada con la original, sin perder campos nuevos. */
     function mergeFormConfig(saved) {
       const base = cloneDeep(DEFAULT_FORM_CONFIG);
       if (!saved || typeof saved !== 'object') return base;
@@ -1573,7 +1580,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       return list.some((g) => normalizeName(g) === normalizeName(program));
     }
 
-    /** Un programa incluye clases privadas salvo que esté marcado como «solo grupal». */
     function programIncludesPrivate(program) {
       return Boolean(program) && !isGroupOnlyProgram(program);
     }
@@ -1599,7 +1605,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       return html;
     }
 
-    /** Aplica textos, orden, numeración, etiquetas y campos extra a la ficha. */
     function applyFormConfig() {
       const fc = appState.formConfig;
       if (!fc) return;
@@ -1622,7 +1627,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       const warning = document.getElementById('ficha-warning');
       if (warning) warning.classList.toggle('hidden', !fc.texts.warningTitle && !fc.texts.warningBody);
 
-      // Orden y numeración de secciones
       const container = document.getElementById('ficha-sections');
       fc.sections.forEach((sec, idx) => {
         const block = container && container.querySelector(`[data-section="${sec.key}"]`);
@@ -1634,7 +1638,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         if (h) h.textContent = `${sec.number ? sec.number + '. ' : ''}${sec.title || ''}`;
       });
 
-      // Campos fijos
       Object.keys(fc.fields).forEach((key) => {
         const cfg = fc.fields[key];
         const label = document.querySelector(`[data-field-label="${key}"]`);
@@ -1688,10 +1691,8 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-custom-input')) syncFormToCurrentStudent();
     });
 
-    /** Atenúa los campos de clases privadas cuando el programa es grupal. */
     function updatePrivateMode() {
       const program = document.getElementById('field-program')?.value || '';
-      const isPrivate = programIncludesPrivate(program);
       const isGroup = isGroupOnlyProgram(program);
       const fc = appState.formConfig;
       const privateKeys = Object.keys(fc.fields).filter((k) => fc.fields[k].privateOnly);
@@ -1741,7 +1742,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
     function fillTimeSelect(sel, value, emptyLabel) {
       if (!sel) return;
       const opts = [...TIME_OPTIONS];
-      if (value && !opts.includes(value)) opts.unshift(value); // valores antiguos escritos a mano
+      if (value && !opts.includes(value)) opts.unshift(value);
       sel.innerHTML =
         `<option value="">${escapeHtml(emptyLabel)}</option>` +
         opts.map((t) => `<option value="${escapeHtml(t)}" ${t === value ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
@@ -1770,16 +1771,13 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       box.innerHTML =
         `<p class="text-[11px] text-slate-500">${selectedDays.length ? 'Indica tu rango para cada día que marcaste.' : 'Indica tu rango en los días que puedas. Deja vacío el día que no tengas disponible.'}</p>` +
         days
-          .map((d, i) => {
-            const v = (av.perDay && av.perDay[d]) || {};
-            return `
+          .map((d, i) => `
             <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm" data-avail-day="${escapeHtml(d)}">
               <span class="w-full sm:w-24 font-bold text-slate-700">${escapeHtml(d)}</span>
               <select data-avail-from="${i}" aria-label="${escapeHtml(d)} desde" onchange="syncFormToCurrentStudent()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
               <span class="text-slate-500">a</span>
               <select data-avail-to="${i}" aria-label="${escapeHtml(d)} hasta" onchange="syncFormToCurrentStudent()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
-            </div>`;
-          })
+            </div>`)
           .join('');
       days.forEach((d, i) => {
         const v = (av.perDay && av.perDay[d]) || {};
@@ -1886,7 +1884,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         errors.push(`Completa: ${fc.fields.availability.label}`);
       }
 
-      // Teléfono y correo: formato si se escribieron, obligatorio si así se configuró
       const digits = String(st.phone || '').replace(/\D/g, '');
       if (st.phoneNumber) {
         check('phone', digits.length >= 7 && digits.length <= 15 && /^[+\d\s().-]+$/.test(st.phoneNumber),
@@ -1903,7 +1900,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         check('email', !needs('email'), null, 'field-email');
       }
 
-      // Rangos de disponibilidad
       const badRange = (r) => r && r.from && r.to && timeIndex(r.from) >= 0 && timeIndex(r.to) >= 0 && timeIndex(r.from) >= timeIndex(r.to);
       const av = st.availability || {};
       if (badRange(av)) {
@@ -1913,6 +1909,13 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       if (av.varies) {
         Object.keys(av.perDay || {}).forEach((d) => {
           if (badRange(av.perDay[d])) errors.push(`Disponibilidad del ${d}: la hora «hasta» debe ser después de «desde».`);
+        });
+      }
+      if (!st.onlyChosenDays && st.otherDays) {
+        Object.keys(st.otherDays).forEach((d) => {
+          if (st.otherDays[d]?.checked && badRange(st.otherDays[d])) {
+            errors.push(`Otros días (${d}): la hora «hasta» debe ser después de «desde».`);
+          }
         });
       }
 
@@ -2005,7 +2008,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       program: 'Tipo de programa', intensity: 'Clases privadas por semana', fullName: 'Nombre', birthDate: 'Fecha de nacimiento',
       phone: 'Teléfono', email: 'Correo', occupation: 'Ocupación', profile: 'Perfil profesional', barriers: 'Bloqueos (lista)',
       barrierOther: 'Otro motivo', goals: 'Objetivos (lista)', goalOther: 'Otro objetivo', daysList: 'Días preferidos',
-      scheduleTime: 'Hora preferida', availability: 'Rango de disponibilidad', teacher: 'Profesor (admin)'
+      scheduleTime: 'Hora preferida', otherSchedule: 'Otros días y horas', availability: 'Rango de disponibilidad', teacher: 'Profesor (admin)'
     };
 
     function renderFormEditor() {
@@ -2120,7 +2123,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         })
         .join('');
 
-      // Conservar qué secciones estaban abiertas
       const openIdx = Array.from(root.querySelectorAll('details')).map((d, i) => (d.open ? i : -1)).filter((i) => i >= 0);
       root.innerHTML = textsHtml + programsHtml + `<div class="font-bold text-slate-900 pt-1">Secciones y preguntas (en el orden en que aparecen)</div>` + sectionsHtml;
       root.querySelectorAll('details').forEach((d, i) => {
@@ -2219,7 +2221,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       showToast('Ficha restaurada en este navegador. Pulsa «Guardar Ficha para Todos» para publicarla.');
     }
 
-    /** POST a Apps Script leyendo la respuesta JSON. */
     async function postToScript(payload) {
       const url = (appState.settings.appsScriptUrl || '').trim();
       if (!url) throw new Error('Falta la URL de Google Apps Script.');
@@ -2251,7 +2252,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
     let availableVoices = [];
     let toastTimeout = null;
 
-    // Estado del modo independiente de Speaking (?view=speaking)
     let saContext = { studentId: '', studentName: '', scriptUrl: '', driveFolder: '', sheetUrl: '' };
     let saRecorder = null;
     let saChunks = [];
@@ -2271,7 +2271,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
     }
 
     function createStudentId() {
-      // 6 caracteres sin letras confusas (0/O, 1/I/L): ~1,000 millones de combinaciones
       const chars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
       const buf = new Uint32Array(6);
       (window.crypto || window.msCrypto).getRandomValues(buf);
@@ -2297,7 +2296,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
                 ...JSON.parse(JSON.stringify(DEFAULT_CATALOGS)),
                 ...parsed.catalogs
               };
-              // Listas antiguas que ya no se usan en la ficha
               delete appState.catalogs.intensities;
               delete appState.catalogs.statuses;
             }
@@ -2321,7 +2319,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
                 googleSheetUrl: parsed.settings.googleSheetUrl || APPS_SCRIPT_DEFAULT_CONFIG.googleSheetUrl,
                 publicAppUrl: parsed.settings.publicAppUrl || APPS_SCRIPT_DEFAULT_CONFIG.publicAppUrl
               };
-              delete appState.settings.adminPin; // el PIN ya no se guarda en el navegador
+              delete appState.settings.adminPin;
             }
           }
         }
@@ -2418,7 +2416,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         populateSelects();
       }
       if (st.intensity && !appState.catalogs.privateClasses.includes(st.intensity)) {
-        // valor de un registro anterior (p. ej. "2 Clases / Semana"): se muestra tal cual
         const sel = document.getElementById('field-intensity');
         if (sel) sel.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(st.intensity)}">${escapeHtml(st.intensity)}</option>`);
       }
@@ -2434,7 +2431,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       setVal('field-phone-number', st.phoneNumber || (st.phone && !st.phoneCode ? st.phone : ''));
       setVal('field-barrier-other', st.barrierOther);
       setVal('field-goal-other', st.goalOther);
-      // Si el navegador autocompleta estos campos después de cargar, se devuelven a su valor real
       [800, 2000].forEach((ms) => setTimeout(() => {
         if (getCurrentStudent() !== st) return;
         [['field-barrier-other', st.barrierOther], ['field-goal-other', st.goalOther]].forEach(([id, val]) => {
@@ -2485,7 +2481,6 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
           notesInput.value = st.assessment.speakingNotes || '';
         }
       }
-      // Respuestas en curso (aún sin calcular) tienen prioridad
       if (st.examDraft) {
         listeningAnswers = { ...(st.examDraft.listening || {}) };
         mcAnswers = { ...(st.examDraft.mc || {}) };
@@ -2509,15 +2504,50 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       renderExamQuestions();
       renderConsolidatedReport();
     }
-function handleOnlyChosenToggle() {
+
+    function handleOnlyChosenToggle() {
+      const st = getCurrentStudent();
+      if (!st) return;
       const onlyEl = document.getElementById('field-only-chosen');
-      if (onlyEl && onlyEl.checked) {
-        document.querySelectorAll('input[data-other-day]:checked').forEach((cb) => {
-          cb.checked = false;
-        });
+      st.onlyChosenDays = Boolean(onlyEl && onlyEl.checked);
+      if (st.onlyChosenDays) {
+        st.otherDays = {};
       }
-      syncFormToCurrentStudent();
+      st.updatedAt = new Date().toISOString();
+      persistState();
       renderOtherDaysHours();
+    }
+
+    function handleOtherDayToggle(day, checked) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      if (!st.otherDays || typeof st.otherDays !== 'object') st.otherDays = {};
+      if (checked) {
+        st.onlyChosenDays = false;
+        const onlyEl = document.getElementById('field-only-chosen');
+        if (onlyEl) onlyEl.checked = false;
+        st.otherDays[day] = {
+          checked: true,
+          from: st.otherDays[day]?.from || '',
+          to: st.otherDays[day]?.to || ''
+        };
+      } else {
+        delete st.otherDays[day];
+      }
+      st.updatedAt = new Date().toISOString();
+      persistState();
+      renderOtherDaysHours();
+    }
+
+    function handleOtherDayTimeChange(day, part, value) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      if (!st.otherDays || typeof st.otherDays !== 'object') st.otherDays = {};
+      if (!st.otherDays[day]) st.otherDays[day] = { checked: true, from: '', to: '' };
+      st.otherDays[day].checked = true;
+      st.otherDays[day][part] = value || '';
+      st.updatedAt = new Date().toISOString();
+      persistState();
     }
 
     function otherDaysSummary(st) {
@@ -2548,29 +2578,32 @@ function handleOnlyChosenToggle() {
       const checked = onlyChosen ? [] : Object.keys(saved).filter((d) => saved[d] && saved[d].checked);
       chipBox.classList.toggle('opacity-50', onlyChosen);
       chipBox.innerHTML = days
-        .map((d) => `
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white cursor-pointer hover:bg-slate-50 has-[:checked]:bg-blue-900 has-[:checked]:text-white has-[:checked]:border-blue-900">
-            <input type="checkbox" data-other-day="${escapeHtml(d)}" ${checked.includes(d) ? 'checked' : ''}
-              onchange="if(this.checked){const o=document.getElementById('field-only-chosen');if(o)o.checked=false;} syncFormToCurrentStudent(); renderOtherDaysHours();" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600" />
-            <span>${escapeHtml(d)}</span>
-          </label>`)
+        .map((d) => {
+          const isChecked = checked.includes(d);
+          return `
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white cursor-pointer hover:bg-slate-50 has-[:checked]:bg-blue-900 has-[:checked]:text-white has-[:checked]:border-blue-900">
+              <input type="checkbox" data-other-day="${escapeHtml(d)}" ${isChecked ? 'checked' : ''}
+                onchange="handleOtherDayToggle(this.getAttribute('data-other-day'), this.checked)" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600" />
+              <span>${escapeHtml(d)}</span>
+            </label>`;
+        })
         .join('');
 
       const selected = days.filter((d) => checked.includes(d));
       hoursBox.innerHTML = selected
-        .map((d) => `
+        .map((d, i) => `
           <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm" data-other-row="${escapeHtml(d)}">
             <span class="w-full sm:w-24 font-bold text-slate-700">${escapeHtml(d)}</span>
-            <select data-other-from="${escapeHtml(d)}" onchange="syncFormToCurrentStudent()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
+            <select data-other-from-idx="${i}" data-day-name="${escapeHtml(d)}" aria-label="${escapeHtml(d)} desde" onchange="handleOtherDayTimeChange(this.getAttribute('data-day-name'), 'from', this.value)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
             <span class="text-slate-500">a</span>
-            <select data-other-to="${escapeHtml(d)}" onchange="syncFormToCurrentStudent()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
+            <select data-other-to-idx="${i}" data-day-name="${escapeHtml(d)}" aria-label="${escapeHtml(d)} hasta" onchange="handleOtherDayTimeChange(this.getAttribute('data-day-name'), 'to', this.value)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></select>
           </div>`)
         .join('');
 
-      selected.forEach((d) => {
+      selected.forEach((d, i) => {
         const v = saved[d] || {};
-        fillTimeSelect(hoursBox.querySelector(`[data-other-from="${d}"]`), v.from || '', 'Desde');
-        fillTimeSelect(hoursBox.querySelector(`[data-other-to="${d}"]`), v.to || '', 'Hasta');
+        fillTimeSelect(hoursBox.querySelector(`[data-other-from-idx="${i}"]`), v.from || '', 'Desde');
+        fillTimeSelect(hoursBox.querySelector(`[data-other-to-idx="${i}"]`), v.to || '', 'Hasta');
       });
     }
 
@@ -2606,27 +2639,33 @@ function handleOnlyChosenToggle() {
 
       st.barriers = Array.from(document.querySelectorAll('input[data-group="barrier"]:checked')).map((el) => el.value);
       st.goals = Array.from(document.querySelectorAll('input[data-group="goal"]:checked')).map((el) => el.value);
-      const prevOther = (st.otherDays && typeof st.otherDays === 'object') ? st.otherDays : {};
-      st.onlyChosenDays = Boolean(document.getElementById('field-only-chosen')?.checked);
-      st.otherDays = {};
-      if (!st.onlyChosenDays) {
-        (appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays).forEach((d) => {
-          const cb = document.querySelector(`input[data-other-day="${d}"]`);
-          if (cb && cb.checked) {
-            const fromEl = document.querySelector(`select[data-other-from="${d}"]`);
-            const toEl = document.querySelector(`select[data-other-to="${d}"]`);
-            st.otherDays[d] = {
-              checked: true,
-              from: fromEl ? fromEl.value : (prevOther[d]?.from || ''),
-              to: toEl ? toEl.value : (prevOther[d]?.to || '')
-            };
-          }
-        });
+
+      const otherDayInputs = document.querySelectorAll('input[data-other-day]');
+      if (otherDayInputs.length > 0) {
+        const prevOther = (st.otherDays && typeof st.otherDays === 'object') ? st.otherDays : {};
+        st.onlyChosenDays = Boolean(document.getElementById('field-only-chosen')?.checked);
+        st.otherDays = {};
+        if (!st.onlyChosenDays) {
+          otherDayInputs.forEach((cb) => {
+            const d = cb.getAttribute('data-other-day');
+            if (d && cb.checked) {
+              const row = document.querySelector(`[data-other-row="${CSS.escape(d)}"]`);
+              const fromEl = row ? row.querySelector('[data-other-from-idx]') : null;
+              const toEl = row ? row.querySelector('[data-other-to-idx]') : null;
+              st.otherDays[d] = {
+                checked: true,
+                from: fromEl ? fromEl.value : (prevOther[d]?.from || ''),
+                to: toEl ? toEl.value : (prevOther[d]?.to || '')
+              };
+            }
+          });
+        }
       }
       st.updatedAt = new Date().toISOString();
 
       persistState();
     }
+
     function isEmbeddedInIframe() {
       try {
         return window.self !== window.top;
@@ -2729,7 +2768,6 @@ function handleOnlyChosenToggle() {
       saContext = {
         studentId: (params.get('studentId') || 'STU-NEW').trim(),
         studentName: (params.get('studentName') || 'Estudiante TALKASY').trim(),
-        // La dirección del script sale del código, no del enlace, para que nadie pueda desviar los audios
         scriptUrl: (appState.settings.appsScriptUrl || APPS_SCRIPT_DEFAULT_CONFIG.appsScriptUrl || params.get('scriptUrl') || '').trim(),
         driveFolder: (params.get('driveFolder') || appState.settings.driveFolderUrl || '').trim(),
         sheetUrl: (params.get('sheetUrl') || appState.settings.googleSheetUrl || '').trim()
@@ -3468,7 +3506,6 @@ function handleOnlyChosenToggle() {
       switchTab('reporte');
     }
 
-    /** Guarda las respuestas del examen mientras el estudiante avanza (por si recarga la página). */
     function saveExamDraft() {
       const st = getCurrentStudent();
       if (!st) return;
@@ -3507,6 +3544,12 @@ function handleOnlyChosenToggle() {
 
       const scheduleText = [st.daysList, st.scheduleTime ? `preferencia ${st.scheduleTime}` : ''].filter(Boolean).join(' · ') || 'Por definir';
       document.getElementById('rep-schedule').textContent = `Días / hora preferida: ${scheduleText}`;
+      const otherEl = document.getElementById('rep-other-schedule');
+      const otherSummary = otherDaysSummary(st);
+      if (otherEl) {
+        otherEl.textContent = otherSummary ? `Otros días / horas: ${otherSummary}` : '';
+        otherEl.classList.toggle('hidden', !otherSummary);
+      }
       document.getElementById('rep-availability').textContent = `Disponibilidad: ${availabilitySummary(st.availability) || 'No indicada'}`;
       document.getElementById('rep-teacher').textContent = `Profesor asignado: ${st.teacher || 'Por asignar'}`;
       document.getElementById('rep-drive').textContent =
@@ -3688,12 +3731,6 @@ function handleOnlyChosenToggle() {
       renderConsolidatedReport();
     }
 
-    /**
-     * Enlace corto: https://talkasy-hub.github.io/Talkasy/?id=STU-1234
-     * Las direcciones de Apps Script, Drive y Sheets ya están en el código,
-     * así que el enlace solo necesita el ID del estudiante.
-     * Los enlaces largos antiguos (?mode=student&student=...&cfg=...) siguen funcionando.
-     */
     function buildStudentShareUrl(studentId) {
       const base = (appState.settings.publicAppUrl || '').trim();
       const root = base ? base.split('?')[0].split('#')[0] : window.location.origin + window.location.pathname;
@@ -3710,7 +3747,6 @@ function handleOnlyChosenToggle() {
       if (nameEl) nameEl.textContent = st.fullName || st.id;
     }
 
-    /** Crea un registro nuevo en blanco y copia su enlace: el estudiante abre una ficha vacía con su propio ID. */
     function createNewStudentLink() {
       createNewStudentFromHub();
       const st = getCurrentStudent();
@@ -4013,7 +4049,6 @@ function handleOnlyChosenToggle() {
       }
     }
 
-    /** Aplica catálogos y configuración de la ficha que vienen de Google Sheets. */
     function applyCloudConfig(data) {
       if (!data || !data.ok) return false;
       let changed = false;
@@ -4064,7 +4099,6 @@ function handleOnlyChosenToggle() {
       updateStudentShareLinkBar();
     }
 
-    /** Ventana clara para el estudiante: enviando / enviado / error. */
     function showSendModal(state, detail) {
       let modal = document.getElementById('send-modal');
       if (!modal) {
@@ -4115,7 +4149,6 @@ function handleOnlyChosenToggle() {
       const notifyStudent = isStudentView;
       if (notifyStudent) showSendModal('sending');
 
-      // Campos agregados desde el Hub: se envían como «Pregunta: respuesta»
       const extraByLabel = {};
       (appState.formConfig.customFields || []).forEach((f) => {
         const v = (studentObj.extra || {})[f.id];
@@ -4124,12 +4157,13 @@ function handleOnlyChosenToggle() {
       const payload = {
         student: {
           ...studentObj,
+          otherDaysText: otherDaysSummary(studentObj),
           programIncludesPrivate: programIncludesPrivate(studentObj.program),
           extra: extraByLabel
         },
         assessment: studentObj.assessment || null
       };
-      if (adminSessionPin && !isStudentView) payload.pin = adminSessionPin; // permite guardar el profesor asignado
+      if (adminSessionPin && !isStudentView) payload.pin = adminSessionPin;
       const payloadStr = JSON.stringify(payload);
 
       showToast('Enviando ficha y audio a Google Drive y Google Sheets...');
@@ -4197,7 +4231,6 @@ function handleOnlyChosenToggle() {
       if (answered < totalQ && !confirm(`Respondiste ${answered} de ${totalQ} preguntas. Las que faltan cuentan como incorrectas. ¿Enviar de todos modos?`)) {
         return;
       }
-      // Siempre se calcula el nivel antes de enviar, para que la Ficha Consolidada y la hoja lleven el examen
       calculateExamAndBuildReport({ forceSend: true });
     }
 
@@ -4353,7 +4386,6 @@ function handleOnlyChosenToggle() {
 
       ensureInitialStudent();
 
-      // ?id=STU-1234 (enlace corto) o ?student=STU-1234 (enlaces antiguos)
       const rawParam = (params.get('id') || params.get('student') || '').trim();
       const studentParam = isSafeId(rawParam) ? rawParam : '';
       if (rawParam && !studentParam) showToast('El enlace no es válido. Pide uno nuevo a TALKASY.');
