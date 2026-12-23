@@ -2577,7 +2577,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       st.barriers = Array.from(document.querySelectorAll('input[data-group="barrier"]:checked')).map((el) => el.value);
       st.goals = Array.from(document.querySelectorAll('input[data-group="goal"]:checked')).map((el) => el.value);
             st.otherDays = {};
-      days.forEach((d) => {
+           (appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays).forEach((d) => {
         const cb = document.querySelector(`input[data-other-day="${d}"]`);
         if (cb && cb.checked) {
           st.otherDays[d] = {
