@@ -495,13 +495,13 @@
                   class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
               </div>
-              <div data-field-wrap="otherSchedule" class="md:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                <label class="block text-xs sm:text-sm font-bold text-slate-800">¿Qué otros días y horas también te funcionan?</label>
+<div data-field-wrap="otherSchedule" class="md:col-span-2 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <label data-field-label="otherSchedule" class="block text-xs sm:text-sm font-bold text-slate-800">¿Qué otros días y horas también te funcionan?</label>
                 <p class="text-xs text-slate-500">Mientras más opciones nos des, más fácil será encontrar el profesor ideal para ti.</p>
                 <div id="other-days-checkbox-list" class="flex flex-wrap gap-2 text-xs sm:text-sm"></div>
                 <div id="other-days-hours" class="space-y-2"></div>
                 <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
-                  <input type="checkbox" id="field-only-chosen" onchange="syncFormToCurrentStudent()" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600" />
+                  <input type="checkbox" id="field-only-chosen" onchange="handleOnlyChosenToggle()" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600" />
                   Solo puedo en los días y la hora que ya elegí
                 </label>
               </div>
@@ -2509,20 +2509,49 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
       renderExamQuestions();
       renderConsolidatedReport();
     }
+function handleOnlyChosenToggle() {
+      const onlyEl = document.getElementById('field-only-chosen');
+      if (onlyEl && onlyEl.checked) {
+        document.querySelectorAll('input[data-other-day]:checked').forEach((cb) => {
+          cb.checked = false;
+        });
+      }
+      syncFormToCurrentStudent();
+      renderOtherDaysHours();
+    }
+
+    function otherDaysSummary(st) {
+      if (!st) return '';
+      if (st.onlyChosenDays) return 'Solo puede en los días y la hora elegidos';
+      const saved = (st.otherDays && typeof st.otherDays === 'object') ? st.otherDays : {};
+      const days = appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays;
+      return days
+        .filter((d) => saved[d] && saved[d].checked)
+        .map((d) => {
+          const v = saved[d];
+          return (v.from || v.to) ? `${d}: ${v.from || '?'} – ${v.to || '?'}` : d;
+        })
+        .join(' · ');
+    }
+
     function renderOtherDaysHours() {
       const st = getCurrentStudent();
       const saved = (st.otherDays && typeof st.otherDays === 'object') ? st.otherDays : {};
+      const onlyChosen = Boolean(st.onlyChosenDays);
       const days = appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays;
       const chipBox = document.getElementById('other-days-checkbox-list');
       const hoursBox = document.getElementById('other-days-hours');
+      const onlyEl = document.getElementById('field-only-chosen');
+      if (onlyEl) onlyEl.checked = onlyChosen;
       if (!chipBox || !hoursBox) return;
 
-      const checked = Object.keys(saved).filter((d) => saved[d] && saved[d].checked);
+      const checked = onlyChosen ? [] : Object.keys(saved).filter((d) => saved[d] && saved[d].checked);
+      chipBox.classList.toggle('opacity-50', onlyChosen);
       chipBox.innerHTML = days
         .map((d) => `
           <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white cursor-pointer hover:bg-slate-50 has-[:checked]:bg-blue-900 has-[:checked]:text-white has-[:checked]:border-blue-900">
             <input type="checkbox" data-other-day="${escapeHtml(d)}" ${checked.includes(d) ? 'checked' : ''}
-              onchange="renderOtherDaysHours(); syncFormToCurrentStudent();" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600" />
+              onchange="if(this.checked){const o=document.getElementById('field-only-chosen');if(o)o.checked=false;} syncFormToCurrentStudent(); renderOtherDaysHours();" class="rounded border-slate-300 text-blue-900 focus:ring-blue-600" />
             <span>${escapeHtml(d)}</span>
           </label>`)
         .join('');
@@ -2544,6 +2573,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
         fillTimeSelect(hoursBox.querySelector(`[data-other-to="${d}"]`), v.to || '', 'Hasta');
       });
     }
+
     function syncFormToCurrentStudent() {
       const st = getCurrentStudent();
       if (!st) return;
@@ -2576,23 +2606,27 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
 
       st.barriers = Array.from(document.querySelectorAll('input[data-group="barrier"]:checked')).map((el) => el.value);
       st.goals = Array.from(document.querySelectorAll('input[data-group="goal"]:checked')).map((el) => el.value);
-            st.otherDays = {};
-           (appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays).forEach((d) => {
-        const cb = document.querySelector(`input[data-other-day="${d}"]`);
-        if (cb && cb.checked) {
-          st.otherDays[d] = {
-            checked: true,
-            from: document.querySelector(`select[data-other-from="${d}"]`)?.value || '',
-            to: document.querySelector(`select[data-other-to="${d}"]`)?.value || ''
-          };
-        }
-      });
+      const prevOther = (st.otherDays && typeof st.otherDays === 'object') ? st.otherDays : {};
       st.onlyChosenDays = Boolean(document.getElementById('field-only-chosen')?.checked);
+      st.otherDays = {};
+      if (!st.onlyChosenDays) {
+        (appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays).forEach((d) => {
+          const cb = document.querySelector(`input[data-other-day="${d}"]`);
+          if (cb && cb.checked) {
+            const fromEl = document.querySelector(`select[data-other-from="${d}"]`);
+            const toEl = document.querySelector(`select[data-other-to="${d}"]`);
+            st.otherDays[d] = {
+              checked: true,
+              from: fromEl ? fromEl.value : (prevOther[d]?.from || ''),
+              to: toEl ? toEl.value : (prevOther[d]?.to || '')
+            };
+          }
+        });
+      }
       st.updatedAt = new Date().toISOString();
 
       persistState();
     }
-
     function isEmbeddedInIframe() {
       try {
         return window.self !== window.top;
