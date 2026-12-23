@@ -2576,6 +2576,18 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
 
       st.barriers = Array.from(document.querySelectorAll('input[data-group="barrier"]:checked')).map((el) => el.value);
       st.goals = Array.from(document.querySelectorAll('input[data-group="goal"]:checked')).map((el) => el.value);
+            st.otherDays = {};
+      days.forEach((d) => {
+        const cb = document.querySelector(`input[data-other-day="${d}"]`);
+        if (cb && cb.checked) {
+          st.otherDays[d] = {
+            checked: true,
+            from: document.querySelector(`select[data-other-from="${d}"]`)?.value || '',
+            to: document.querySelector(`select[data-other-to="${d}"]`)?.value || ''
+          };
+        }
+      });
+      st.onlyChosenDays = Boolean(document.getElementById('field-only-chosen')?.checked);
       st.updatedAt = new Date().toISOString();
 
       persistState();
