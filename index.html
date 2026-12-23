@@ -2455,6 +2455,7 @@ const APPS_SCRIPT_DEFAULT_CONFIG = {
 
       renderCheckboxGroup('barriers-checkbox-list', appState.catalogs.barriers, st.barriers, 'barrier');
       renderCheckboxGroup('goals-checkbox-list', appState.catalogs.goals, st.goals, 'goal');
+      renderOtherDaysHours();
       applyFormConfig();
       const errBox = document.getElementById('ficha-errors');
       if (errBox) errBox.classList.add('hidden');
