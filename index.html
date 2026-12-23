@@ -1911,6 +1911,7 @@
           if (badRange(av.perDay[d])) errors.push(`Disponibilidad del ${d}: la hora «hasta» debe ser después de «desde».`);
         });
       }
+      if (needs('otherSchedule') && !otherDaysSummary(st)) errors.push(`Completa: ${fc.fields.otherSchedule.label}`);
       if (!st.onlyChosenDays && st.otherDays) {
         Object.keys(st.otherDays).forEach((d) => {
           if (st.otherDays[d]?.checked && badRange(st.otherDays[d])) {
@@ -2459,6 +2460,10 @@
       listeningAnswers = {};
       mcAnswers = {};
       currentAudioDataUrl = '';
+      const bandReset = document.getElementById('speaking-band-select');
+      if (bandReset) bandReset.value = '34';
+      const notesReset = document.getElementById('speaking-notes');
+      if (notesReset) notesReset.value = '';
 
       if (st.assessment) {
         (st.assessment.listeningDetails || []).forEach((d) => {
@@ -2550,9 +2555,26 @@
       persistState();
     }
 
+    // Nombre fijo con el que esta respuesta se guarda en Google Sheets
+    const OTHER_DAYS_KEY = 'Otros días y horas';
+    const ONLY_CHOSEN_TEXT = 'Solo puede en los días y la hora elegidos';
+
+    /** Reconstruye los otros días a partir del texto guardado en Google Sheets. */
+    function parseOtherDays(text) {
+      const t = String(text || '').trim();
+      if (t === ONLY_CHOSEN_TEXT) return { otherDays: {}, onlyChosenDays: true };
+      const otherDays = {};
+      t.split(' · ').filter(Boolean).forEach((chunk) => {
+        const idx = chunk.indexOf(':');
+        const day = (idx < 0 ? chunk : chunk.slice(0, idx)).trim();
+        otherDays[day] = { checked: true, ...(idx < 0 ? { from: '', to: '' } : parseRange(chunk.slice(idx + 1))) };
+      });
+      return { otherDays, onlyChosenDays: false };
+    }
+
     function otherDaysSummary(st) {
       if (!st) return '';
-      if (st.onlyChosenDays) return 'Solo puede en los días y la hora elegidos';
+      if (st.onlyChosenDays) return ONLY_CHOSEN_TEXT;
       const saved = (st.otherDays && typeof st.otherDays === 'object') ? st.otherDays : {};
       const days = appState.catalogs.weekdays || DEFAULT_CATALOGS.weekdays;
       return days
@@ -3408,9 +3430,18 @@
       const st = getCurrentStudent();
       const existing = st.assessment || {};
 
+      // Un registro traído de Google Sheets tiene sus notas, pero no cada respuesta:
+      // al recalcular (por ejemplo, para cambiar Speaking) se conservan esas notas.
+      const keepScores =
+        SUBLEVELS.includes(existing.calculatedLevel) &&
+        !(existing.listeningDetails || []).length &&
+        !(existing.mcDetails || []).length &&
+        !Object.keys(listeningAnswers).length &&
+        !Object.keys(mcAnswers).length;
+
       let lCorrect = 0;
-      const failures = [];
-      const improvementsSet = new Set();
+      let failures = [];
+      let improvementsSet = new Set();
 
       const listeningDetails = LISTENING_QUESTIONS.map((q, i) => {
         const selectedIndex = listeningAnswers[q.id] ?? null;
@@ -3437,8 +3468,12 @@
         return { id: q.id, selectedIndex, isCorrect };
       });
 
-      const listeningScore = Math.round((lCorrect / LISTENING_QUESTIONS.length) * 100);
-      const mcScore = Math.round((mCorrect / MC_QUESTIONS.length) * 100);
+      const listeningScore = keepScores ? existing.listeningScore : Math.round((lCorrect / LISTENING_QUESTIONS.length) * 100);
+      const mcScore = keepScores ? existing.mcScore : Math.round((mCorrect / MC_QUESTIONS.length) * 100);
+      if (keepScores) {
+        failures = (existing.failures || []).filter((t) => /^(Listening|Selección Múltiple) #/.test(t));
+        improvementsSet = new Set((existing.improvements || []).filter((t) => /^(Mejorar comprensión auditiva|Reforzar estructura)/.test(t)));
+      }
 
       const audioDataUrl = currentAudioDataUrl || existing.audioDataUrl || '';
       const audioUrl = currentAudioDataUrl ? (existing.audioUrl || '') : (existing.audioUrl || '');
@@ -3484,8 +3519,8 @@
         audioUrl,
         audioVerified: hasAudio ? (existing.audioVerified ?? true) : false,
         speakingNotes,
-        listeningDetails,
-        mcDetails,
+        listeningDetails: keepScores ? [] : listeningDetails,
+        mcDetails: keepScores ? [] : mcDetails,
         failures,
         improvements: Array.from(improvementsSet),
         evaluatedAt: new Date().toISOString()
@@ -3534,6 +3569,16 @@
       document.getElementById('rep-profile').textContent = `Perfil profesional: ${st.profile || 'No indicado'}`;
       document.getElementById('rep-phone').textContent = `Teléfono: ${st.phone || 'No indicado'}`;
       document.getElementById('rep-email').textContent = `Correo: ${st.email || 'No indicado'}`;
+      // Un campo oculto en el editor no sale si el estudiante no tiene respuesta guardada
+      const hideEmpty = (id, key, value) =>
+        document.getElementById(id).classList.toggle('hidden', Boolean(appState.formConfig.fields[key].hidden) && !value);
+      hideEmpty('rep-birthdate', 'birthDate', st.birthDate);
+      hideEmpty('rep-occupation', 'occupation', st.occupation);
+      hideEmpty('rep-profile', 'profile', st.profile);
+      hideEmpty('rep-phone', 'phone', st.phone);
+      hideEmpty('rep-email', 'email', st.email);
+      hideEmpty('rep-availability', 'availability', availabilitySummary(st.availability));
+      document.getElementById('rep-teacher').classList.toggle('hidden', !st.teacher);
       const extraBox = document.getElementById('rep-extra');
       if (extraBox) {
         extraBox.innerHTML = (appState.formConfig.customFields || [])
@@ -4154,10 +4199,14 @@
         const v = (studentObj.extra || {})[f.id];
         if (v) extraByLabel[f.label] = v;
       });
+      // La hoja y el PDF solo reciben las respuestas que viajan en «extra»
+      const otherDaysText = otherDaysSummary(studentObj);
+      if (otherDaysText) extraByLabel[OTHER_DAYS_KEY] = otherDaysText;
       const payload = {
         student: {
           ...studentObj,
-          otherDaysText: otherDaysSummary(studentObj),
+          otherDaysText,
+          hiddenFields: Object.keys(appState.formConfig.fields).filter((k) => appState.formConfig.fields[k].hidden),
           programIncludesPrivate: programIncludesPrivate(studentObj.program),
           extra: extraByLabel
         },
@@ -4269,8 +4318,10 @@
             if (!id || !isSafeId(id)) return;
             const sheetAvail = parseAvailabilityFromSheet(String(r[28] || ''), String(r[29] || ''));
             let sheetExtra = {};
+            let sheetOther = parseOtherDays('');
             try {
               const byLabel = r[30] ? JSON.parse(String(r[30])) : {};
+              sheetOther = parseOtherDays(byLabel[OTHER_DAYS_KEY]);
               (appState.formConfig.customFields || []).forEach((f) => {
                 if (byLabel[f.label]) sheetExtra[f.id] = String(byLabel[f.label]);
               });
@@ -4315,6 +4366,7 @@
                 phoneNumber: String(r[25] || ''),
                 email: String(r[26] || ''),
                 availability: sheetAvail,
+                ...sheetOther,
                 extra: sheetExtra,
                 pdfUrl: String(r[31] || ''),
                 daysCount: String(r[6] || ''),
@@ -4343,6 +4395,7 @@
               }
               if (r[26] && !st.email) st.email = String(r[26]);
               if ((r[28] || r[29]) && !availabilitySummary(st.availability)) st.availability = sheetAvail;
+              if (!otherDaysSummary(st)) Object.assign(st, sheetOther);
               if (Object.keys(sheetExtra).length) st.extra = { ...sheetExtra, ...(st.extra || {}) };
               st.driveFolderUrl = String(r[15] || st.driveFolderUrl || '');
               if (r[31]) st.pdfUrl = String(r[31]);
