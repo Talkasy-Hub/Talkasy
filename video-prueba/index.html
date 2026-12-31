@@ -203,15 +203,15 @@ async function quick(M,input,a,f){
     v.requestVideoFrameCallback(frame)};
    v.requestVideoFrameCallback(frame);
    vis=()=>{mark=0;if(document.hidden)v.pause();else{last=Date.now();play().catch(()=>{})}};document.addEventListener('visibilitychange',vis);
-   let was=-1;
+   let was=-1,ran=0,prev=0;// ran: seconds of real work, to tell the time left from the real speed
    t=setInterval(()=>{
-    if(document.hidden)return;const c=v.currentTime,now=Date.now();
+    if(document.hidden)return void(prev=0);const c=v.currentTime,now=Date.now();if(prev)ran+=(now-prev)/1000;prev=now;
     if(c!==was){was=c;last=now}else if(now-last>20000)no(Error('It stopped'));
     // Fewer than 14 pictures per second of video: slower. More than 22: faster.
     if(!mark||c<when){mark=now;when=c;got=0}
     else if(now-mark>3000&&c>when){const s=got/(c-when);if(s<14&&rate>1)rate=Math.max(1,rate-.5);else if(s>22&&rate<4)rate+=.5;v.playbackRate=rate;mark=now;when=c;got=0}
     const n=Math.floor(c/v.duration*100);if(n===seen)return;seen=n;note.set({done:n});
-    const left=Math.ceil((v.duration-c)/rate/60),z='Preparing your video: '+n+'%. '+(left>1?'About '+left+' minutes':'Less than a minute')+' left. Keep this page open and on the screen.';say(z);state(z,c/v.duration)},400);
+    const left=Math.ceil((v.duration-c)/(ran>4?c/ran:rate)/60),z='Preparing your video: '+n+'%. '+(left>1?'About '+left+' minutes':'Less than a minute')+' left. Keep this page open and on the screen.';say(z);state(z,c/v.duration)},400);
    play().catch(no)});
   while(wait)await W(20);
   end=true;vs.close();await sound;await out.finalize();
