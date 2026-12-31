@@ -52,7 +52,8 @@ video{width:100%;aspect-ratio:4/3;background:#0b1440;border-radius:6px;display:b
 </div>
 </main>
 <script>{
-const API='https://script.google.com/macros/s/AKfycbzjOCzHCIw4QdDX28AJ6UEmFSGYv3HQI5Byd8llEKQ47urpXXDWJziF1Utd0Vn1LVU/exec',F=['name','email','teacher','lvl','notes'],N=4194304;
+const API='https://script.google.com/macros/s/AKfycbzjOCzHCIw4QdDX28AJ6UEmFSGYv3HQI5Byd8llEKQ47urpXXDWJziF1Utd0Vn1LVU/exec',F=['name','email','teacher','lvl','notes'],N=4194304,
+LIB='https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs',SRI='sha384-Beo3SiGBDl8fGofUYw5nV0txFpcr11jjfjtbG4ksUxkJfCNUCI1VfX7uirqYnvAt';
 // Texts by default. The "Page texts" tab of the sheet replaces them; an empty text hides that part.
 const X={
 "title": "Talkasy.",
@@ -130,7 +131,31 @@ $('start').onclick=async()=>{
  $('start').disabled=false};
 $('pause').onclick=()=>{if(rec.state==='recording')rec.pause();else if(rec.state==='paused')rec.resume()};
 $('stop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
-$('file').onchange=e=>{const f=e.target.files[0];if(f){up?.drop();up=sender(f.type||'video/mp4',2*N);up.add(f);show('Video chosen')}e.target.value=''};
+// Makes a heavy video smaller on the device, and sends it while it does. The sound is kept as it is.
+// Returns false when the device can't do it or the video is already light: then the original is sent.
+async function shrink(f){
+ let cv,u,last=Date.now(),t;
+ try{
+  const r=await fetch(LIB,{integrity:SRI}),l=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'text/javascript'})),M=await import(l);
+  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)}),v=await input.getPrimaryVideoTrack(),a=await input.getPrimaryAudioTrack();
+  if(!v||f.size*8/await input.computeDuration()<15e5)return false;
+  const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),k=Math.min(1,480/Math.min(w,h)),even=n=>Math.round(n*k/2)*2,fps=(await v.computePacketStats(100)).averagePacketRate;
+  u=sender('video/mp4',N);
+  const target=new M.StreamTarget(new WritableStream({write(c){if(c.position!==u.blob.size)throw Error('Unexpected order');u.add(c.data)}}));
+  cv=await M.Conversion.init({input,tracks:'primary',output:new M.Output({format:new M.Mp4OutputFormat({fastStart:'fragmented'}),target}),
+   video:{width:even(w),height:even(h),fit:'fill',quality:new M.Quality({bitrate:8e5}),forceTranscode:true,...(fps>31&&{frameRate:30})}});
+  if(!cv.isValid||cv.utilizedTracks.length<(a?2:1))throw Error('Not supported here');
+  cv.onProgress=p=>{last=Date.now();say('Preparing your video: '+Math.floor(p*100)+'%. Keep this page open.')};
+  t=setInterval(()=>{if(Date.now()-last>45000)cv.cancel()},5000);
+  await cv.execute();up=u;return true
+ }catch(e){console.warn(e);u?.drop();return false}finally{clearInterval(t)}}
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const lock=b=>{busy=b;for(const i of ['send','start','file'])$(i).disabled=b},c=$('cam');
+ up?.drop();up=vid=null;c.pause();c.removeAttribute('src');c.load();$('dl').hidden=true;msg('');lock(true);say('Preparing your video. Keep this page open.');
+ const wl=await navigator.wakeLock?.request('screen').catch(()=>{});
+ if(!await shrink(f)){up=sender(f.type||'video/mp4',2*N);up.add(f)}
+ wl?.release();e.target.value='';lock(false);show('Video ready')};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='Talkasy '+s.lvl.replace(/^.*? · /,'').split(' · ')[0]+(vid.type.includes('webm')?'.webm':'.mp4');a.click()};
 $('send').onclick=async()=>{
  if(busy)return;
