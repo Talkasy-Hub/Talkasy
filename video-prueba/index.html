@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>TEST · Talkasy Oral Assessment Video</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e3e8f8,#0a1030);--card:light-dark(#fff,#161d42);--ink:light-dark(#0b1440,#eef0fb);--soft:light-dark(#4a5276,#b3bbdf);--line:light-dark(#c6cde4,#39427a);--navy:light-dark(#02126b,#8fa2ff);--on:light-dark(#fff,#0a1030);--red:light-dark(#c8102e,#ff7b8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+header,section{background:#02126b;color:#fff;padding:20px 16px}
+header>div,section>div{max-width:1000px;margin:auto}
+h1{font-size:24px;line-height:1.15;margin:0 0 6px}header p,section p{margin:0;max-width:68ch}
+.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.set button{background:none;color:#fff;border:1px solid #fff}.set button[aria-pressed=true]{background:#fff;color:#02126b}
+main{max-width:672px;margin:auto;padding:16px 12px 40px;display:grid;gap:12px}
+.b{width:100%;border-radius:8px;display:block}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
+.c h2{font-size:28px;line-height:1.15;margin:0 0 8px}.c h3{font-size:17px;margin:0 0 4px}.c p{margin:0}.c .x{margin-top:8px;color:var(--soft)}
+.sec{background:var(--navy);color:var(--on);border-color:var(--navy)}
+label.q,.q{display:block;font-weight:600;margin-bottom:10px}.r{color:var(--red)}
+input[type=text],select{width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--soft);border-radius:4px;padding:8px 10px}
+.o{display:flex;gap:10px;align-items:center;min-height:44px}.o input{width:20px;height:20px;accent-color:var(--navy)}
+button{font:600 16px/1 inherit;font-family:inherit;min-height:44px;padding:0 20px;border-radius:4px;border:1px solid var(--navy);cursor:pointer;background:var(--navy);color:var(--on)}
+button.g{background:none;color:var(--navy)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav span{margin-left:auto;color:var(--soft);font-size:14px}
+.e{color:var(--red);font-weight:600;margin:0}
+section{padding:32px 16px 40px}section h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+dl{margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:#5a68ad;border:1px solid #5a68ad}
+dl div{background:#0d1f80;padding:12px}dt{font-size:14px;color:#c9d1f5}dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+
+[hidden]{display:none!important}
+main{max-width:1040px}.two,.fields{display:grid;gap:12px}
+#acts{display:grid;gap:12px}
+video{width:100%;aspect-ratio:4/3;background:#0b1440;border-radius:6px;display:block;margin-bottom:12px;object-fit:cover}
+.bt{display:grid;gap:10px}.bt button,.f{width:100%}
+.f{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--navy);border-radius:4px;color:var(--navy);font-weight:600;cursor:pointer;text-align:center;padding:6px 12px}
+.f input{position:absolute;opacity:0;width:1px;height:1px}.f:focus-within{outline:3px solid var(--red);outline-offset:2px}
+#stop{background:#c8102e;border-color:#c8102e;color:#fff}
+#st{margin:0 0 10px;font-weight:600}.rec #st{color:var(--red)}
+.rec{position:sticky;top:0;z-index:2}
+@media(max-width:799px){.two .c.v{order:-1}.rec{padding:10px}.rec video{aspect-ratio:auto;height:24vh;margin-bottom:8px}.rec h3{display:none}}
+@media(min-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.v{position:sticky;top:12px}}
+</style></head><body>
+<header id="top" hidden><div><h1>Grabar el video de evaluación</h1><p>Todo en una sola página. Es una vista previa, pruébala como si fueras el estudiante: el video se queda en tu equipo y no se envía nada.</p>
+<div class="set"><span>Set del Level Exam:</span><button id="may">Mayo</button><button id="nov">Noviembre</button></div></div></header>
+<main>
+<div class="c" style="text-align:center;background:#fff;color:#02126b"><b style="font-size:44px;line-height:1">talkasy.</b><br><i style="color:#c8102e">Inglés con Fluidez</i></div>
+<div class="fields">
+<div class="c"><label class="q" for="name">Student Full Name <span class="r">*</span></label><input type="text" id="name"></div>
+<div class="c"><label class="q" for="email">Student Email <span class="r">*</span></label><input type="text" inputmode="email" id="email"></div>
+<div class="c"><label class="q" for="teacher">Teacher's name <span class="r">*</span></label><select id="teacher"><option value="">Choose</option></select></div>
+<div class="c"><label class="q" for="lvl">Your assessment <span class="r">*</span></label><select id="lvl"><option value="">Choose</option></select></div>
+</div>
+<div class="c" id="wait"><p>Choose your assessment to see your activities.</p></div>
+<div id="work" hidden>
+<div class="two">
+<div id="acts"></div>
+<div class="c v" id="v"><h3>Your video</h3><video id="cam" playsinline></video><p id="st" role="status">Record here while you read the activities, or choose a video you already have.</p>
+<div class="bt"><button id="start">Start recording</button><button id="stop" hidden>Stop recording</button>
+<button class="g" id="dl" hidden>Save a copy</button><label class="f" id="fl">Choose a video from my device<input type="file" id="file" accept="video/*"></label></div></div>
+</div>
+<div class="c" style="margin-top:12px"><label class="q" for="notes">Additional Comments or Notes</label><input type="text" id="notes"></div>
+<nav style="margin-top:12px"><button id="send">Submit</button><p class="e" id="msg" role="alert"></p></nav>
+</div>
+</main>
+<section id="bot" hidden><div><h2>Así llegaría a la hoja</h2><p>Student Video Submissions, con los datos que vas eligiendo arriba.</p><dl id="row"></dl></div></section>
+<script>{
+const API='https://script.google.com/macros/s/AKfycbzjOCzHCIw4QdDX28AJ6UEmFSGYv3HQI5Byd8llEKQ47urpXXDWJziF1Utd0Vn1LVU/exec',D={p:{},l:{}},T=[],F=['name','email','teacher','lvl','notes'];
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let L=null;const O=[...Object.keys(D.p).map(k=>'Partial · '+k),...['A1','A2','B1','B2','C1','C2'].map(k=>'Level Exam · '+k)];
+const add=(i,a)=>a.forEach(v=>$(i).add(new Option(v,v)));if(!API){add('teacher',T);add('lvl',O)}
+let s={name:API?'':'Ana Pérez (ejemplo)',teacher:'',email:API?'':'ana@ejemplo.com',lvl:'',notes:'',set:'Mayo'},vid=null,sent='',busy=false,stream,rec,tick,url;
+const lv=()=>s.lvl.replace(/^.*? · /,'');
+function row(){$('row').innerHTML=[['Student Full Name',s.name],['Student Email',s.email],['Submitted On',sent||'Automático al enviar'],['Assessment Event',s.lvl.split(' · ')[0]],["Teacher's Name",s.teacher],['CEFR Level',lv().split(' · ')[0]],['Upload Video Assignment',vid?'Enlace al video':''],['Additional Notes',s.notes],['Assessment Status','Lo marca el profesor'],['Watch Video',sent?'▶ Watch Video':'']].map(([a,b])=>`<div><dt>${a}</dt><dd>${E(b)||'—'}</dd></div>`).join('')}
+function acts(){
+ $('work').hidden=!s.lvl;$('wait').hidden=!!s.lvl;
+ $('may').setAttribute('aria-pressed',s.set==='Mayo');$('nov').setAttribute('aria-pressed',s.set!=='Mayo');
+ if(!s.lvl)return;
+ const a=L?L[s.lvl]:s.lvl.startsWith('Partial')?D.p[lv()]:D.l[lv()+' · '+s.set];
+ $('acts').innerHTML=`<div class="c sec"><h2>${E(s.lvl)}</h2><p>Answer these ${a.length} activities in one video. Speak in your own words.</p></div>`+a.map((x,i)=>`<div class="c"><h3>${i+1}. ${E(x.t)}</h3><p>${E(x.b)}</p>${x.x?`<p class="x">${E(x.x)}</p>`:''}</div>`).join('')}
+function save(){try{sessionStorage.setItem('tv',JSON.stringify(s))}catch{}}
+function fill(){F.forEach(k=>$(k).value=s[k]);acts();row()}
+F.forEach(k=>$(k).addEventListener('input',()=>{s[k]=$(k).value;sent='';$('msg').textContent='';save();if(k==='lvl')acts();row()}));
+$('may').onclick=()=>{s.set='Mayo';save();acts()};$('nov').onclick=()=>{s.set='Noviembre';save();acts()};
+const say=t=>$('st').textContent=t,mb=b=>(b.size/1048576).toFixed(1)+' MB';
+function show(b,t){vid=b;sent='';if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);const c=$('cam');c.srcObject=null;c.muted=false;c.controls=true;c.src=url;say(t+' ('+mb(b)+'). Watch it before you submit.');$('msg').textContent='';$('dl').hidden=false;row()}
+function idle(){clearInterval(tick);stream?.getTracks().forEach(t=>t.stop());stream=null;$('stop').hidden=true;$('start').hidden=false;$('fl').hidden=false;$('lvl').disabled=false;$('v').classList.remove('rec')}
+$('start').onclick=async()=>{
+ $('start').disabled=true;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:true});
+  const m=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),ch=[];
+  rec=new MediaRecorder(stream,{...(m&&{mimeType:m}),videoBitsPerSecond:1e6});
+  rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  rec.onstop=()=>{const b=new Blob(ch,{type:rec.mimeType});idle();show(b,'Video ready');$('start').textContent='Record again'};
+  const c=$('cam');c.removeAttribute('src');c.controls=false;c.muted=true;c.srcObject=stream;c.play().catch(()=>{});navigator.wakeLock?.request('screen').catch(()=>{});
+  rec.start(1000);const t0=Date.now(),f=()=>{const n=Math.floor((Date.now()-t0)/1000);say('Recording '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0'))};f();tick=setInterval(f,500);
+  $('start').hidden=true;$('fl').hidden=true;$('dl').hidden=true;$('stop').hidden=false;$('lvl').disabled=true;$('v').classList.add('rec');
+ }catch(e){idle();say('The camera is not available here. Allow the camera and microphone and try again, or choose a video from your device.')}
+ $('start').disabled=false};
+$('stop').onclick=()=>{if(rec?.state==='recording')rec.stop()};
+$('file').onchange=e=>{const f=e.target.files[0];if(f)show(f,'Video chosen');e.target.value=''};
+$('dl').onclick=async()=>{
+ const n='Talkasy '+lv().split(' · ')[0]+(vid.type.includes('webm')?'.webm':'.mp4');
+ if(API){const a=document.createElement('a');a.href=url;a.download=n;a.click();return}
+ const d=await window.claude?.use?.('downloads');
+ if(!d)return say('Saving is not available in this view.');
+ try{await d.save({filename:n,data:vid});say('Copy saved.')}catch{say('The copy was not saved. Try again.')}};
+const W=t=>new Promise(r=>setTimeout(r,t));
+async function post(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});return r.json()}
+const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+// Sends the video in 4 MB pieces. After a cut it asks how far the video got and goes on from there.
+async function upload(file,info,step){
+ const N=4194304;let id,next=0,bad=0;
+ for(;;){let r;
+  try{r=!id?await post({action:'start',...info,size:file.size,type:file.type||'video/mp4'}):bad?await post({action:'status',id}):await post({action:'chunk',id,start:next,data:await b64(file.slice(next,next+N))})}catch{r={ok:false}}
+  if(r.ok){id=id||r.id;bad=0;if(r.done)return;next=r.next;step(next/file.size)}
+  else{if(r.fatal||++bad>8)throw Error(r.error||'No connection');await W(Math.min(1000*2**bad,20000)*(.5+Math.random()/2))}}}
+$('send').onclick=async()=>{
+ const m=t=>$('msg').textContent=t;
+ if(busy)return;
+ if(rec?.state==='recording')return m('Stop the recording first.');
+ if(!s.name.trim()||!/^\S+@\S+\.\S+$/.test(s.email.trim())||!s.teacher)return m('Write your name and email, and choose your teacher.');
+ if(!vid)return m('Record or choose your video first.');
+ if(API){busy=true;$('send').disabled=$('start').disabled=$('file').disabled=true;m('Sending 0%. Keep this page open.');
+  try{const {set,...info}=s;await upload(vid,info,p=>m('Sending '+Math.floor(p*100)+'%. Keep this page open.'));m('Your video was sent. You can close this page.');vid=null;$('dl').hidden=true}
+  catch(e){m('Your video was not sent ('+e.message+'). Save a copy and try again.')}
+  $('send').disabled=$('start').disabled=$('file').disabled=false;busy=false;return}
+ const d=new Date();sent=d.toLocaleDateString('es-DO')+' '+d.toLocaleTimeString('es-DO',{hour:'2-digit',minute:'2-digit'});row();m('Muestra completa: aquí se enviaría. No se ha enviado nada.')};
+const H=window.claude?.hot;H?.snapshot?.(()=>s);
+const start=d=>{let o={};try{o=JSON.parse(sessionStorage.getItem('tv'))||{}}catch{}
+ d={...o,...(d||{})};for(const k of[...F,'set'])if(typeof d[k]==='string')s[k]=d[k];if(!(L?Object.keys(L):O).includes(s.lvl))s.lvl='';fill()};
+if(API){$('top').hidden=$('bot').hidden=true;document.documentElement.lang='en';
+ fetch(API).then(r=>r.json()).then(r=>{L=r.levels;add('teacher',r.teachers);add('lvl',Object.keys(L));start()}).catch(()=>{$('wait').innerHTML='<p class="e">The activities did not load. Reload the page.</p>'})}
+else{fill();H?.ready?H.ready(start):start(H?.data)}
+}</script></body></html>
