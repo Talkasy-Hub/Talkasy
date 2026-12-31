@@ -3,11 +3,11 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e3e8f8,#0a1030);--card:light-dark(#fff,#161d42);--ink:light-dark(#0b1440,#eef0fb);--soft:light-dark(#4a5276,#b3bbdf);--line:light-dark(#c6cde4,#39427a);--navy:light-dark(#02126b,#8fa2ff);--on:light-dark(#fff,#0a1030);--red:light-dark(#c8102e,#ff7b8c);--tip:light-dark(#eef1fc,#0f1638)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#e3e8f8;--card:#fff;--ink:#0b1440;--soft:#4a5276;--line:#c6cde4;--navy:#02126b;--on:#fff;--red:#c8102e;--tip:#eef1fc;--good:#1b7f3b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a1030;--card:#161d42;--ink:#eef0fb;--soft:#b3bbdf;--line:#39427a;--navy:#8fa2ff;--on:#0a1030;--red:#ff7b8c;--tip:#0f1638;--good:#6fd693}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1040px;margin:auto;padding:16px 12px 40px}main,.two,.fields,#acts,.bt{display:grid;gap:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Roboto,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:16px 12px 40px}main,.two,.fields,#acts,.bt{display:grid;grid-gap:12px;gap:12px}
 .c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px}
 .c h2{font-size:28px;line-height:1.15;margin:0 0 8px}.c h3{font-size:17px;margin:0 0 4px}.c p{margin:0}.c .x{margin-top:8px;color:var(--soft)}
 .logo{text-align:center;background:#fff;color:#02126b;font-weight:700;font-size:44px;line-height:1.2}
@@ -19,7 +19,7 @@ input[type=text],select{width:100%;min-height:44px;font:inherit;color:var(--ink)
 button{font:inherit;font-weight:600;line-height:1.2;min-height:44px;padding:0 20px;border-radius:4px;border:1px solid var(--navy);cursor:pointer;background:var(--navy);color:var(--on)}
 button.g{background:none;color:var(--navy)}button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-#go{margin-top:12px;border:2px solid var(--navy)}#go p{font-weight:600}#go.bad{border-color:var(--red)}#go.bad p{color:var(--red)}#go.ok{border-color:light-dark(#1b7f3b,#6fd693)}#go.ok p{color:light-dark(#1b7f3b,#6fd693);font-size:20px}
+#go{margin-top:12px;border:2px solid var(--navy)}#go p{font-weight:600}#go.bad{border-color:var(--red)}#go.bad p{color:var(--red)}#go.ok{border-color:var(--good)}#go.ok p{color:var(--good);font-size:20px}
 progress{width:100%;height:14px;margin-top:10px;display:block;accent-color:var(--navy)}
 nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 video{width:100%;aspect-ratio:4/3;background:#0b1440;border-radius:6px;display:block;margin-bottom:12px;object-fit:cover}
@@ -33,237 +33,766 @@ video{width:100%;aspect-ratio:4/3;background:#0b1440;border-radius:6px;display:b
 @media(min-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.v{position:sticky;top:12px}}
 </style></head><body>
 <main>
-<div class="c logo" data-t="title"></div>
+<div class="c logo" data-t="title">Talkasy.</div>
 <div class="fields">
-<div class="c"><label class="q" for="name"><span data-t="name_label"></span> <span class="r">*</span></label><input type="text" id="name" autocomplete="name"></div>
-<div class="c"><label class="q" for="email"><span data-t="email_label"></span> <span class="r">*</span></label><input type="text" inputmode="email" id="email" autocomplete="email"></div>
-<div class="c"><label class="q" for="teacher"><span data-t="teacher_label"></span> <span class="r">*</span></label><select id="teacher"><option value="">Choose</option></select></div>
-<div class="c"><label class="q" for="lvl"><span data-t="level_label"></span> <span class="r">*</span></label><select id="lvl"><option value="">Choose</option></select></div>
+<div class="c"><label class="q" for="name"><span data-t="name_label">Student Full Name</span> <span class="r">*</span></label><input type="text" id="name" autocomplete="name"></div>
+<div class="c"><label class="q" for="email"><span data-t="email_label">Student Email</span> <span class="r">*</span></label><input type="text" inputmode="email" id="email" autocomplete="email"></div>
+<div class="c"><label class="q" for="teacher"><span data-t="teacher_label">Teacher's name</span> <span class="r">*</span></label><select id="teacher"><option value="">Choose</option></select></div>
+<div class="c"><label class="q" for="lvl"><span data-t="level_label">Your assessment</span> <span class="r">*</span></label><select id="lvl"><option value="">Choose</option></select></div>
 </div>
-<div class="c" id="wait"><p data-t="choose"></p></div>
+<div class="c" id="wait"><p data-t="choose">Choose your assessment to see your activities.</p></div>
 <div id="work" hidden>
-<div class="c one" id="one" style="margin-bottom:12px"><h3 data-t="notice_title"></h3><p data-t="notice_text"></p><p data-t="notice_spanish" lang="es" style="margin-top:6px"></p></div>
+<div class="c one" id="one" style="margin-bottom:12px"><h3 data-t="notice_title">One video for all the activities</h3><p data-t="notice_text">Answer all the activities below in the same video, one after another. Do not make a different video for each activity. You can pause and continue when you need to.</p><p data-t="notice_spanish" lang="es" style="margin-top:6px">Responde todas las actividades en un solo video. Puedes pausar y continuar.</p></div>
 <div class="two">
 <div id="acts"></div>
-<div class="c v" id="v"><h3 data-t="video_title"></h3><video id="cam" playsinline></video><p id="st" role="status"></p>
+<div class="c v" id="v"><h3 data-t="video_title">Your video</h3><video id="cam" playsinline></video><p id="st" role="status"></p>
 <div class="bt"><button id="start"></button><button id="pause" class="g" hidden></button><button id="stop" hidden></button>
-<button class="g" id="dl" hidden>Save a copy</button><label class="f" id="fl"><span data-t="file_button"></span><input type="file" id="file" accept="video/*"></label></div></div>
+<button class="g" id="dl" hidden>Save a copy</button><label class="f" id="cl" hidden><span>Record with my phone's camera</span><input type="file" id="cap" accept="video/*" capture="user"></label><label class="f" id="fl"><span data-t="file_button">Choose a video from my device</span><input type="file" id="file" accept="video/*"></label></div></div>
 </div>
-<div class="c" id="nb" style="margin-top:12px"><label class="q" for="notes" data-t="notes_label"></label><input type="text" id="notes"></div>
-<nav style="margin-top:12px"><button id="send" data-t="submit_button"></button><p class="e" id="msg" role="alert"></p></nav>
+<div class="c" id="nb" style="margin-top:12px"><label class="q" for="notes" data-t="notes_label">Additional Comments or Notes</label><input type="text" id="notes"></div>
+<nav style="margin-top:12px"><button id="send" data-t="submit_button">Submit</button><p class="e" id="msg" role="alert"></p></nav>
 <div class="c" id="go" hidden><p id="gt" role="status"></p><progress id="bar" max="1"></progress></div>
 </div>
 </main>
-<script>{
-const API='https://script.google.com/macros/s/AKfycbzjOCzHCIw4QdDX28AJ6UEmFSGYv3HQI5Byd8llEKQ47urpXXDWJziF1Utd0Vn1LVU/exec',F=['name','email','teacher','lvl','notes'],N=4194304,
-LIB='https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs',SRI='sha384-Beo3SiGBDl8fGofUYw5nV0txFpcr11jjfjtbG4ksUxkJfCNUCI1VfX7uirqYnvAt';
-// Texts by default. The "Page texts" tab of the sheet replaces them; an empty text hides that part.
-const X={
-"title": "Talkasy.",
-"name_label": "Student Full Name",
-"email_label": "Student Email",
-"teacher_label": "Teacher's name",
-"level_label": "Your assessment",
-"choose": "Choose your assessment to see your activities.",
-"notice_title": "One video for all the activities",
-"notice_text": "Answer all the activities below in the same video, one after another. Do not make a different video for each activity. You can pause and continue when you need to.",
-"notice_spanish": "Responde todas las actividades en un solo video. Puedes pausar y continuar.",
-"example_label": "Example",
-"video_title": "Your video",
-"video_help": "Record here while you read the activities, or choose a video you already have. Your video is delivered only when you press Submit.",
-"start_button": "Start recording",
-"pause_button": "Pause",
-"continue_button": "Continue",
-"stop_button": "Finish recording",
-"file_button": "Choose a video from my device",
-"notes_label": "Additional Comments or Notes",
-"submit_button": "Submit",
-"sent": "Your video was sent. You can close this page."
+<noscript><p style="padding:12px;font-weight:bold">Turn on JavaScript, or open this link in Chrome or Safari.</p></noscript>
+<script>
+// Says what happened when a very old browser can not run the page, in place of a blank screen.
+window.onerror=function(m){if(window.talkasyReady)return;var w=document.getElementById('wait');if(w){w.innerHTML='';var p=document.createElement('p');p.className='e';p.textContent='This browser can not open the page. Open the link in Chrome or Safari, or update your phone. ('+m+')';w.appendChild(p)}};
+if(!Promise.prototype.finally)Promise.prototype.finally=function(f){return this.then(function(v){return Promise.resolve(f()).then(function(){return v})},function(e){return Promise.resolve(f()).then(function(){throw e})})};
+</script>
+<script>
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __knownSymbol = (name, symbol) => (symbol = Symbol[name]) ? symbol : /* @__PURE__ */ Symbol.for("Symbol." + name);
+var __pow = Math.pow;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
 };
-const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),W=t=>new Promise(r=>setTimeout(r,t));
-const add=(i,a)=>a.forEach(v=>$(i).add(new Option(v,v))),say=t=>$('st').textContent=t,msg=t=>$('msg').textContent=t,
-// The box under Submit always says what is happening: preparing, sending, sent or not sent.
-state=(t,p,k='')=>{$('go').hidden=!t;$('go').className='c '+k;$('gt').textContent=t;$('bar').hidden=!!k;if(p==null)$('bar').removeAttribute('value');else $('bar').value=p},
-lock=(b,t)=>{busy=b;for(const i of ['send','start','file'])$(i).disabled=b;$('send').textContent=t||X.submit_button},mb=b=>(b.size/1048576).toFixed(1)+' MB';
-let L={},s={name:'',teacher:'',email:'',lvl:'',notes:''},vid=null,up=null,busy=false,stream,rec,tick,url;
-function texts(){
- for(const k of ['name_label','email_label','teacher_label','level_label','start_button','pause_button','continue_button','stop_button','file_button','submit_button','sent'])X[k]=X[k]||D[k];
- document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=X[e.dataset.t];e.hidden=!X[e.dataset.t]});
- $('one').hidden=!X.notice_title&&!X.notice_text&&!X.notice_spanish;$('nb').hidden=!X.notes_label;
- $('start').textContent=X.start_button;$('pause').textContent=X.pause_button;$('stop').textContent=X.stop_button;say(X.video_help)}
-const D={...X};
-function acts(){
- $('work').hidden=!s.lvl;$('wait').hidden=!!s.lvl||!X.choose;if(!s.lvl)return;
- const a=L[s.lvl];
- $('acts').innerHTML=`<div class="c sec"><h2>${E(s.lvl)}</h2><p>${a.length} activities, one video.</p></div>`+a.map((x,i)=>`<div class="c"><h3>${i+1}. ${E(x.t)}</h3><p>${E(x.b)}</p>${x.e?`<p class="ex"><b>💡 ${E(X.example_label||'Example')}:</b> ${E(x.e)}</p>`:''}${x.x?`<p class="x">${E(x.x)}</p>`:''}</div>`).join('')}
-function save(){try{sessionStorage.setItem('tv',JSON.stringify(s))}catch{}}
-F.forEach(k=>$(k).addEventListener('input',()=>{s[k]=$(k).value;msg('');save();if(k==='lvl')acts()}));
-
-// If the browser closes by itself while it prepares a video (a phone can run out of memory), this note stays on the device.
-// The next visit explains it, gives back what was written, and tries a lighter way. The third time it sends the original.
-const note={get(){try{return JSON.parse(localStorage.getItem('tv-note'))||{}}catch{return{}}},set(o){try{o?localStorage.setItem('tv-note',JSON.stringify({...note.get(),...o,s,at:Date.now()})):localStorage.removeItem('tv-note')}catch{}}};
-let tries=0;
-addEventListener('pagehide',()=>{if(note.get().step)note.set(tries?{step:'',tries}:null)});
-$('file').addEventListener('click',()=>note.set({step:'choosing',tries}));
-$('file').addEventListener('cancel',()=>note.set(tries?{step:'',tries}:null));
-async function post(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});return r.json()}
-const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
-// Sends the video in pieces while it is being recorded. The last piece waits for Submit, so nothing is delivered before.
-// After a cut it asks how far the video got and goes on from there.
-function sender(type,n){
- let blob=new Blob([],{type}),id,next=0,bad=0,lost=0,info=null,run=null,off=false,step=()=>{};
- const more=()=>info||blob.size-next>n;
- async function go(){
-  while(more()&&!off){let r;const to=Math.min(next+n,blob.size),last=info&&to===blob.size;
-   try{r=!id?await post({action:'start',type,size:blob.size}):bad?await post({action:'status',id}):await post({action:'chunk',id,start:next,data:await b64(blob.slice(next,to)),...(last&&{info})})}catch{r={ok:false}}
-   if(off)return;
-   if(r.ok){id=id||r.id;bad=0;if(r.done)return;next=r.next;step(next,blob.size)}
-   else if(r.fatal&&id&&r.error==='The upload expired'&&!lost++){id=null;next=bad=0}
-   else{if(r.fatal||++bad>15)throw Error(r.error||'No connection');step(next,blob.size,true);await W(Math.min(1000*2**bad,20000)*(.5+Math.random()/2))}}}
- const kick=()=>run||(run=go().finally(()=>run=null));
- return{add(b){blob=new Blob([blob,b],{type});kick().catch(()=>{})},get blob(){return blob},drop(){off=true},
-  async finish(i,f){step=f;f(next,blob.size);await run?.catch(()=>{});info=i;bad=0;f(next,blob.size);try{await kick()}finally{info=null;step=()=>{}}}}}
-
-function show(t){vid=up.blob;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(vid);const c=$('cam');c.srcObject=null;c.muted=false;c.controls=true;c.src=url;say(t+' ('+mb(vid)+'). Watch it, then press '+X.submit_button+'.');msg('');$('dl').hidden=!API}
-function idle(){clearInterval(tick);stream?.getTracks().forEach(t=>t.stop());stream=null;$('stop').hidden=$('pause').hidden=true;$('start').hidden=$('fl').hidden=false;$('lvl').disabled=false;$('v').classList.remove('rec')}
-$('start').onclick=async()=>{
- state(''); $('start').disabled=true;
- try{
-  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,frameRate:{ideal:24,max:30},facingMode:'user'},audio:true});
-  const m=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  rec=new MediaRecorder(stream,{...(m&&{mimeType:m}),videoBitsPerSecond:7e5,audioBitsPerSecond:64000});
-  up?.drop();vid=null;const u=up=sender((rec.mimeType||m||'video/mp4').split(';')[0],N);
-  rec.ondataavailable=e=>e.data.size&&u.add(e.data);
-  rec.onstop=()=>{idle();show('Video ready');$('start').textContent='Record again'};
-  const c=$('cam');c.removeAttribute('src');c.controls=false;c.muted=true;c.srcObject=stream;c.play().catch(()=>{});navigator.wakeLock?.request('screen').catch(()=>{});
-  rec.start(1000);let ms=0,t=Date.now();
-  const f=()=>{const d=Date.now();if(rec.state==='recording')ms+=d-t;t=d;const n=Math.floor(ms/1000);say((rec.state==='paused'?'Paused ':'Recording ')+Math.floor(n/60)+':'+String(n%60).padStart(2,'0'))};
-  f();tick=setInterval(f,250);rec.onpause=rec.onresume=()=>{f();$('pause').textContent=rec.state==='paused'?X.continue_button:X.pause_button};
-  $('pause').textContent=X.pause_button;$('start').hidden=$('fl').hidden=$('dl').hidden=true;$('stop').hidden=$('pause').hidden=false;$('lvl').disabled=true;$('v').classList.add('rec');
- }catch(e){idle();say('The camera is not available here. Allow the camera and microphone and try again, or choose a video from your device.')}
- $('start').disabled=false};
-$('pause').onclick=()=>{if(rec.state==='recording')rec.pause();else if(rec.state==='paused')rec.resume()};
-$('stop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
-// The light way to make a video smaller: it plays the video once and records it again in a small size.
-// It takes as long as the video, but it needs little memory, so it is for phones with very heavy videos.
-async function replay(f){
- const v=document.createElement('video'),cn=document.createElement('canvas'),src=URL.createObjectURL(f);let ac,u,r,t,vis,st;
- try{
-  v.playsInline=true;v.preload='auto';v.src=src;
-  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Can not play it'));setTimeout(()=>no(Error('Too slow to open')),30000)});
-  const w=v.videoWidth,h=v.videoHeight,k=Math.min(1,480/Math.min(w,h)),x=cn.getContext('2d',{alpha:false});
-  cn.width=Math.round(w*k/2)*2;cn.height=Math.round(h*k/2)*2;
-  ac=new AudioContext();const to=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(to);ac.resume();
-  st=cn.captureStream(30);st.addTrack(to.stream.getAudioTracks()[0]);
-  const m=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
-  r=new MediaRecorder(st,{...(m&&{mimeType:m}),videoBitsPerSecond:8e5,audioBitsPerSecond:96000});
-  u=sender((r.mimeType||m||'video/mp4').split(';')[0],N);
-  const draw=()=>{x.drawImage(v,0,0,cn.width,cn.height);if(!v.ended)v.requestVideoFrameCallback?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw)};
-  let at=0,last=Date.now(),seen=-1;
-  await new Promise((ok,no)=>{
-   r.ondataavailable=e=>e.data.size&&u.add(e.data);r.onerror=()=>no(Error('Recorder'));r.onstop=ok;
-   v.onerror=()=>no(Error('Playback'));v.onended=()=>r.stop();
-   vis=()=>{if(document.hidden){v.pause();if(r.state==='recording')r.pause()}else{last=Date.now();v.play().catch(()=>{});if(r.state==='paused')r.resume()}};
-   document.addEventListener('visibilitychange',vis);
-   t=setInterval(()=>{
-    if(document.hidden)return;
-    if(v.currentTime!==at){at=v.currentTime;last=Date.now()}else if(Date.now()-last>20000)no(Error('It stopped'));
-    const n=Math.floor(at/v.duration*100);if(n===seen)return;seen=n;note.set({done:n});
-    const left=Math.ceil((v.duration-at)/60),a='Preparing your video: '+n+'%. About '+left+(left===1?' minute':' minutes')+' left. Keep this page open and on the screen.';say(a);state(a,at/v.duration)},500);
-   draw();v.play().then(()=>ac.state==='running'?r.start(1000):no(Error('No sound')),no)});
-  if(!u.blob.size||u.blob.size>f.size)throw Error('Not smaller');
-  up=u;tries=0;return true
- }catch(e){console.warn(e);u?.drop();if(r&&r.state!=='inactive'){r.onstop=null;r.stop()}return false}
- finally{clearInterval(t);document.removeEventListener('visibilitychange',vis);v.onerror=v.onended=null;v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(src);st?.getTracks().forEach(t=>t.stop());ac?.close();note.set(null)}}
-// The quick way for very heavy videos: the player of the device shows the video fast and without sound, each picture is saved
-// small with its own time, and the original sound is copied. It speeds up or slows down by itself to what the device can do.
-async function quick(M,input,a,f){
- const v=document.createElement('video'),cn=document.createElement('canvas'),src=URL.createObjectURL(f);let u,t,vis,out,stop;
- try{
-  if(!v.requestVideoFrameCallback)return false;
-  v.muted=v.playsInline=true;v.preload='auto';v.src=src;
-  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Can not play it'));setTimeout(()=>no(Error('Too slow to open')),30000)});
-  const k=Math.min(1,480/Math.min(v.videoWidth,v.videoHeight)),x=cn.getContext('2d',{alpha:false}),q=new M.Quality({bitrate:8e5});
-  cn.width=Math.round(v.videoWidth*k/2)*2;cn.height=Math.round(v.videoHeight*k/2)*2;
-  const codec=await M.getFirstEncodableVideoCodec(['avc','vp9','av1'],{width:cn.width,height:cn.height,quality:q});if(!codec)return false;
-  u=sender('video/mp4',N);
-  out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'fragmented'}),target:new M.StreamTarget(new WritableStream({write(c){if(c.position!==u.blob.size)throw Error('Unexpected order');u.add(c.data)}}))});
-  const vs=new M.CanvasSource(cn,{codec,quality:q}),as=a&&new M.EncodedAudioPacketSource(await a.getCodec());
-  out.addVideoTrack(vs);if(as)out.addAudioTrack(as);await out.start();
-  let at=-1,end=false,wait=0,got=0,mark=0,when=0,rate=2,last=Date.now(),seen=-1;
-  const sound=(async()=>{if(!as)return;let meta={decoderConfig:await a.getDecoderConfig()};
-   for await(const p of new M.EncodedPacketSink(a).packets()){if(stop)return;if(p.timestamp<0)continue;while(!end&&!stop&&p.timestamp>at+1)await W(40);await as.add(p,meta);meta=undefined}
-   as.close()})();sound.catch(()=>{});
-  const play=()=>v.play().then(()=>{v.playbackRate=rate});
-  await new Promise((ok,no)=>{
-   sound.catch(no);v.onerror=()=>no(Error('Playback'));v.onended=ok;
-   const frame=(_,m)=>{
-    if(stop)return;
-    if(m.mediaTime>at+.03&&wait<3){at=m.mediaTime;got++;wait++;x.drawImage(v,0,0,cn.width,cn.height);vs.add(at,1/30).then(()=>wait--,no)}
-    v.requestVideoFrameCallback(frame)};
-   v.requestVideoFrameCallback(frame);
-   vis=()=>{mark=0;if(document.hidden)v.pause();else{last=Date.now();play().catch(()=>{})}};document.addEventListener('visibilitychange',vis);
-   let was=-1,ran=0,prev=0;// ran: seconds of real work, to tell the time left from the real speed
-   t=setInterval(()=>{
-    if(document.hidden)return void(prev=0);const c=v.currentTime,now=Date.now();if(prev)ran+=(now-prev)/1000;prev=now;
-    if(c!==was){was=c;last=now}else if(now-last>20000)no(Error('It stopped'));
-    // Fewer than 14 pictures per second of video: slower. More than 22: faster.
-    if(!mark||c<when){mark=now;when=c;got=0}
-    else if(now-mark>3000&&c>when){const s=got/(c-when);if(s<14&&rate>1)rate=Math.max(1,rate-.5);else if(s>22&&rate<4)rate+=.5;v.playbackRate=rate;mark=now;when=c;got=0}
-    const n=Math.floor(c/v.duration*100);if(n===seen)return;seen=n;note.set({done:n});
-    const left=Math.ceil((v.duration-c)/(ran>4?c/ran:rate)/60),z='Preparing your video: '+n+'%. '+(left>1?'About '+left+' minutes':'Less than a minute')+' left. Keep this page open and on the screen.';say(z);state(z,c/v.duration)},400);
-   play().catch(no)});
-  while(wait)await W(20);
-  end=true;vs.close();await sound;await out.finalize();
-  if(u.blob.size>f.size)throw Error('Not smaller');
-  console.log('quick',codec,'speed',rate);up=u;tries=0;return true
- }catch(e){console.warn(e);stop=true;u?.drop();out?.cancel().catch(()=>{});return false}
- finally{stop=true;clearInterval(t);document.removeEventListener('visibilitychange',vis);v.onerror=v.onended=null;v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(src)}}
-// Makes a heavy video smaller on the device, and sends it while it does. The sound is kept as it is.
-// Returns false when the device can't do it or the video is already light: then the original is sent.
-async function shrink(f){
- if(tries>1)return false;
- let cv,u,last,t,M,input,a,seen=-1,big=false;const phone=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent);const about=x=>note.set({step:'preparing',tries,info:x+Math.round(f.size/1048576)+' MB'});about('');
- try{
-  const r=await fetch(LIB,{integrity:SRI}),l=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'text/javascript'}));M=await import(l);
-  input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f,{useStreamReader:false})});const v=await input.getPrimaryVideoTrack();a=await input.getPrimaryAudioTrack();
-  if(!v||f.size*8/await input.computeDuration()<15e5)return false;
-  const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),k=Math.min(1,480/Math.min(w,h)),even=n=>Math.round(n*k/2)*2,fps=(await v.computePacketStats(100)).averagePacketRate;big=phone&&(tries||f.size>7e8||w*h>9e6||w*h>25e5&&navigator.deviceMemory<4);about(w+' × '+h+', '+Math.round(fps)+' fps, ');if(big&&!tries&&await quick(M,input,a,f))return true;if(big||tries)return await replay(f)
-  u=sender('video/mp4',N);
-  const target=new M.StreamTarget(new WritableStream({write(c){if(c.position!==u.blob.size)throw Error('Unexpected order');u.add(c.data)}}));
-  cv=await M.Conversion.init({input,tracks:'primary',output:new M.Output({format:new M.Mp4OutputFormat({fastStart:'fragmented'}),target}),
-   video:{width:even(w),height:even(h),fit:'fill',quality:new M.Quality({bitrate:8e5}),forceTranscode:true,...(fps>31&&{frameRate:30})}});
-  if(!cv.isValid||cv.utilizedTracks.length<(a?2:1))throw Error('Not supported here');
-  cv.onProgress=p=>{last=Date.now();const n=Math.floor(p*100);if(n===seen)return;seen=n;note.set({done:n});const t='Preparing your video: '+n+'%. Keep this page open and on the screen.';say(t);state(t+' You can press '+X.submit_button+' when it is ready.',p)};
-  last=Date.now();t=setInterval(()=>{if(Date.now()-last>45000)cv.cancel()},5000);
-  await cv.execute();if(u.blob.size>f.size)throw Error('Not smaller');up=u;tries=0;return true
- }catch(e){console.warn(e);u?.drop();clearInterval(t);return heavy(f)?!big&&input&&await quick(M,input,a,f)||await replay(f):false}finally{clearInterval(t);input?.dispose?.();note.set(null)}}
-const heavy=f=>f.size>1e8;
-$('file').onchange=async e=>{
- const f=e.target.files[0];if(!f)return note.set(null);
- const c=$('cam');
- up?.drop();up=vid=null;c.pause();c.removeAttribute('src');c.load();$('dl').hidden=true;msg('');lock(true,'Preparing…');say('Preparing your video. Keep this page open.');state('Preparing your video. Keep this page open.');
- let big=false;const wl=await navigator.wakeLock?.request('screen').catch(()=>{});
- if(!await shrink(f)){note.set(null);up=sender(f.type||'video/mp4',2*N);up.add(f);big=f.size>1e8}
- wl?.release();e.target.value='';lock(false);show('Video ready');state(big?'Your video is ready, but this device could not make it smaller, so sending it can take a long time. Press '+X.submit_button+' to send it, or record your video here on this page: it is much faster.':'Your video is ready. Press '+X.submit_button+' to send it.',0,'ready')};
-$('dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='Talkasy '+s.lvl.replace(/^.*? · /,'').split(' · ')[0]+(vid.type.includes('webm')?'.webm':'.mp4');a.click()};
-$('send').onclick=async()=>{
- if(busy)return;
- if(rec&&rec.state!=='inactive')return msg('Stop the recording first.');
- if(!s.name.trim()||!/^\S+@\S+\.\S+$/.test(s.email.trim())||!s.teacher)return msg('Write your name and email, and choose your teacher.');
- if(!vid)return msg('Record or choose your video first.');
- lock(true,'Sending…');msg('');const M=n=>(n/1048576).toFixed(1);
- const wl=await navigator.wakeLock?.request('screen').catch(()=>{});
- try{await up.finish({...s},(n,t,slow)=>state((slow?'The connection is slow. Trying again. ':'')+'Sending your video: '+Math.floor(n/t*100)+'% ('+M(n)+' of '+M(t)+' MB). Keep this page open.',n?n/t:null));state(X.sent,1,'ok');say(X.sent);vid=null;$('dl').hidden=true}
- catch(e){state('Your video was not sent ('+e.message+'). '+(API?'Press '+X.submit_button+' to try again, or save a copy first.':''),0,'bad')}
- wl?.release();
- lock(false)};
-addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
-fetch(API).then(r=>r.json()).then(r=>{L=r.levels;for(const k in r.texts||{})if(k in X)X[k]=r.texts[k];
- texts();add('teacher',r.teachers);add('lvl',Object.keys(L));
- let o={};try{o=JSON.parse(sessionStorage.getItem('tv'))||{}}catch{}
- const c=note.get(),hit=c.step&&Date.now()-c.at<864e5;tries=c.tries||0;if(hit){o={...o,...c.s};if(c.step==='preparing')tries++;note.set({step:'',tries,done:0,info:''})}
- F.forEach(k=>{if(typeof o[k]==='string')s[k]=o[k]});if(!L[s.lvl])s.lvl='';F.forEach(k=>$(k).value=s[k]);acts();
- if(hit){state(c.step==='preparing'?'Your browser closed while it was preparing your video ('+(c.done||0)+'%, '+c.info+'). Nothing was sent. Choose the same video again: this time the page will use another way.':'Your browser closed while you were choosing a video. Nothing was sent. Close other apps and choose it again.',0,'bad');$('go').scrollIntoView({block:'center'})}}).catch(()=>{$('wait').innerHTML='<p class="e">The activities did not load. Reload the page.</p>'});
-texts();
-}</script></body></html>
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
+};
+var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")]) ? it.call(obj) : (obj = obj[__knownSymbol("iterator")](), it = {}, method = (key, fn) => (fn = obj[key]) && (it[key] = (arg) => new Promise((yes, no, done) => (arg = fn.call(obj, arg), done = arg.done, Promise.resolve(arg.value).then((value) => yes({ value, done }), no)))), method("next"), method("return"), it);
+{
+  let texts2 = function() {
+    for (const k of ["name_label", "email_label", "teacher_label", "level_label", "start_button", "pause_button", "continue_button", "stop_button", "file_button", "submit_button", "sent"]) X[k] = X[k] || D[k];
+    document.querySelectorAll("[data-t]").forEach((e) => {
+      e.textContent = X[e.dataset.t];
+      e.hidden = !X[e.dataset.t];
+    });
+    $("one").hidden = !X.notice_title && !X.notice_text && !X.notice_spanish;
+    $("nb").hidden = !X.notes_label;
+    $("start").textContent = X.start_button;
+    $("pause").textContent = X.pause_button;
+    $("stop").textContent = X.stop_button;
+    say(X.video_help);
+  }, acts2 = function() {
+    $("work").hidden = !s.lvl;
+    $("wait").hidden = !!s.lvl || !X.choose;
+    if (!s.lvl) return;
+    const a = L[s.lvl];
+    $("acts").innerHTML = `<div class="c sec"><h2>${E(s.lvl)}</h2><p>${a.length} activities, one video.</p></div>` + a.map((x, i) => `<div class="c"><h3>${i + 1}. ${E(x.t)}</h3><p>${E(x.b)}</p>${x.e ? `<p class="ex"><b>💡 ${E(X.example_label || "Example")}:</b> ${E(x.e)}</p>` : ""}${x.x ? `<p class="x">${E(x.x)}</p>` : ""}</div>`).join("");
+  }, save2 = function() {
+    try {
+      sessionStorage.setItem("tv", JSON.stringify(s));
+    } catch (e) {
+    }
+  }, sender2 = function(type, n) {
+    let blob = new Blob([], { type }), id, next = 0, bad = 0, lost = 0, info = null, run = null, off = false, step = () => {
+    };
+    const more = () => info || blob.size - next > n;
+    function go() {
+      return __async(this, null, function* () {
+        while (more() && !off) {
+          let r;
+          const to = Math.min(next + n, blob.size), last = info && to === blob.size;
+          try {
+            r = !id ? yield post({ action: "start", type, size: blob.size }) : bad ? yield post({ action: "status", id }) : yield post(__spreadValues({ action: "chunk", id, start: next, data: yield b64(blob.slice(next, to)) }, last && { info }));
+          } catch (e) {
+            r = { ok: false };
+          }
+          if (off) return;
+          if (r.ok) {
+            id = id || r.id;
+            bad = 0;
+            if (r.done) return;
+            next = r.next;
+            step(next, blob.size);
+          } else if (r.fatal && id && r.error === "The upload expired" && !lost++) {
+            id = null;
+            next = bad = 0;
+          } else {
+            if (r.fatal || ++bad > 15) throw Error(r.error || "No connection");
+            step(next, blob.size, true);
+            yield W(Math.min(1e3 * __pow(2, bad), 2e4) * (0.5 + Math.random() / 2));
+          }
+        }
+      });
+    }
+    const kick = () => run || (run = go().finally(() => run = null));
+    return {
+      add(b) {
+        blob = new Blob([blob, b], { type });
+        kick().catch(() => {
+        });
+      },
+      get blob() {
+        return blob;
+      },
+      drop() {
+        off = true;
+      },
+      finish(i, f) {
+        return __async(this, null, function* () {
+          step = f;
+          f(next, blob.size);
+          yield run == null ? void 0 : run.catch(() => {
+          });
+          info = i;
+          bad = 0;
+          f(next, blob.size);
+          try {
+            yield kick();
+          } finally {
+            info = null;
+            step = () => {
+            };
+          }
+        });
+      }
+    };
+  }, show2 = function(t) {
+    vid = up.blob;
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(vid);
+    const c = $("cam");
+    c.srcObject = null;
+    c.muted = false;
+    c.controls = true;
+    c.src = url;
+    say(t + " (" + mb(vid) + "). Watch it, then press " + X.submit_button + ".");
+    msg("");
+    $("dl").hidden = !API;
+  }, idle2 = function() {
+    clearInterval(tick);
+    stream == null ? void 0 : stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+    $("stop").hidden = $("pause").hidden = true;
+    $("fl").hidden = false;
+    camera();
+    $("lvl").disabled = false;
+    $("v").classList.remove("rec");
+  };
+  var texts = texts2, acts = acts2, save = save2, sender = sender2, show = show2, idle = idle2;
+  const API = "https://script.google.com/macros/s/AKfycbzjOCzHCIw4QdDX28AJ6UEmFSGYv3HQI5Byd8llEKQ47urpXXDWJziF1Utd0Vn1LVU/exec", F = ["name", "email", "teacher", "lvl", "notes"], N = 4194304, LIB = "https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs", SRI = "sha384-Beo3SiGBDl8fGofUYw5nV0txFpcr11jjfjtbG4ksUxkJfCNUCI1VfX7uirqYnvAt";
+  const X = {
+    "title": "Talkasy.",
+    "name_label": "Student Full Name",
+    "email_label": "Student Email",
+    "teacher_label": "Teacher's name",
+    "level_label": "Your assessment",
+    "choose": "Choose your assessment to see your activities.",
+    "notice_title": "One video for all the activities",
+    "notice_text": "Answer all the activities below in the same video, one after another. Do not make a different video for each activity. You can pause and continue when you need to.",
+    "notice_spanish": "Responde todas las actividades en un solo video. Puedes pausar y continuar.",
+    "example_label": "Example",
+    "video_title": "Your video",
+    "video_help": "Record here while you read the activities, or choose a video you already have. Your video is delivered only when you press Submit.",
+    "start_button": "Start recording",
+    "pause_button": "Pause",
+    "continue_button": "Continue",
+    "stop_button": "Finish recording",
+    "file_button": "Choose a video from my device",
+    "notes_label": "Additional Comments or Notes",
+    "submit_button": "Submit",
+    "sent": "Your video was sent. You can close this page."
+  };
+  const $ = (i) => document.getElementById(i), E = (s2) => String(s2).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"), W = (t) => new Promise((r) => setTimeout(r, t));
+  const add = (i, a) => a.forEach((v) => $(i).add(new Option(v, v))), say = (t) => $("st").textContent = t, msg = (t) => $("msg").textContent = t, state = (t, p, k = "") => {
+    $("go").hidden = !t;
+    $("go").className = "c " + k;
+    $("gt").textContent = t;
+    $("bar").hidden = !!k;
+    if (p == null) $("bar").removeAttribute("value");
+    else $("bar").value = p;
+  }, lock = (b, t) => {
+    busy = b;
+    for (const i of ["send", "start", "file", "cap"]) $(i).disabled = b;
+    $("send").textContent = t || X.submit_button;
+  }, mb = (b) => (b.size / 1048576).toFixed(1) + " MB";
+  let noRec = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const camera = () => {
+    $("start").hidden = noRec;
+    $("cl").hidden = !noRec;
+  };
+  let L = {}, s = { name: "", teacher: "", email: "", lvl: "", notes: "" }, vid = null, up = null, busy = false, stream, rec, tick, url;
+  const D = __spreadValues({}, X);
+  F.forEach((k) => $(k).addEventListener("input", () => {
+    s[k] = $(k).value;
+    msg("");
+    save2();
+    if (k === "lvl") acts2();
+  }));
+  const note = { get() {
+    try {
+      return JSON.parse(localStorage.getItem("tv-note")) || {};
+    } catch (e) {
+      return {};
+    }
+  }, set(o) {
+    try {
+      o ? localStorage.setItem("tv-note", JSON.stringify(__spreadProps(__spreadValues(__spreadValues({}, note.get()), o), { s, at: Date.now() }))) : localStorage.removeItem("tv-note");
+    } catch (e) {
+    }
+  } };
+  let tries = 0;
+  addEventListener("pagehide", () => {
+    if (note.get().step) note.set(tries ? { step: "", tries } : null);
+  });
+  for (const i of ["file", "cap"]) {
+    $(i).addEventListener("click", () => note.set({ step: "choosing", tries }));
+    $(i).addEventListener("cancel", () => note.set(tries ? { step: "", tries } : null));
+  }
+  function post(o) {
+    return __async(this, null, function* () {
+      const r = yield fetch(API, { method: "POST", body: JSON.stringify(o) });
+      return r.json();
+    });
+  }
+  const b64 = (b) => new Promise((ok, no) => {
+    const f = new FileReader();
+    f.onload = () => ok(f.result.split(",")[1]);
+    f.onerror = no;
+    f.readAsDataURL(b);
+  });
+  $("start").onclick = () => __async(null, null, function* () {
+    var _a;
+    state("");
+    $("start").disabled = true;
+    const late = setTimeout(() => {
+      $("cl").hidden = false;
+      say("Waiting for the camera. Allow it, or press “Record with my phone's camera”.");
+    }, 8e3);
+    try {
+      stream = yield navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: { ideal: 24, max: 30 }, facingMode: "user" }, audio: true });
+      const m = ["video/mp4", "video/webm"].find((t2) => MediaRecorder.isTypeSupported(t2));
+      rec = new MediaRecorder(stream, __spreadProps(__spreadValues({}, m && { mimeType: m }), { videoBitsPerSecond: 7e5, audioBitsPerSecond: 64e3 }));
+      up == null ? void 0 : up.drop();
+      vid = null;
+      const u = up = sender2((rec.mimeType || m || "video/mp4").split(";")[0], N);
+      rec.ondataavailable = (e) => e.data.size && u.add(e.data);
+      rec.onstop = () => {
+        idle2();
+        show2("Video ready");
+        $("start").textContent = "Record again";
+      };
+      const c = $("cam");
+      c.removeAttribute("src");
+      c.controls = false;
+      c.muted = true;
+      c.srcObject = stream;
+      c.play().catch(() => {
+      });
+      (_a = navigator.wakeLock) == null ? void 0 : _a.request("screen").catch(() => {
+      });
+      clearTimeout(late);
+      rec.start(1e3);
+      noRec = false;
+      let ms = 0, t = Date.now();
+      const f = () => {
+        const d = Date.now();
+        if (rec.state === "recording") ms += d - t;
+        t = d;
+        const n = Math.floor(ms / 1e3);
+        say((rec.state === "paused" ? "Paused " : "Recording ") + Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"));
+      };
+      f();
+      tick = setInterval(f, 250);
+      rec.onpause = rec.onresume = () => {
+        f();
+        $("pause").textContent = rec.state === "paused" ? X.continue_button : X.pause_button;
+      };
+      $("pause").textContent = X.pause_button;
+      $("start").hidden = $("fl").hidden = $("cl").hidden = $("dl").hidden = true;
+      $("stop").hidden = false;
+      $("pause").hidden = !rec.pause;
+      $("lvl").disabled = true;
+      $("v").classList.add("rec");
+    } catch (e) {
+      noRec = true;
+      idle2();
+      $("start").hidden = false;
+      $("start").textContent = "Try again here";
+      say("This browser can not use the camera here. Allow the camera and microphone and try again, or press “Record with my phone's camera”, or choose a video you already have.");
+    }
+    clearTimeout(late);
+    $("start").disabled = false;
+  });
+  $("pause").onclick = () => {
+    if (rec.state === "recording") rec.pause();
+    else if (rec.state === "paused") rec.resume();
+  };
+  $("stop").onclick = () => {
+    if (rec && rec.state !== "inactive") rec.stop();
+  };
+  function replay(f) {
+    return __async(this, null, function* () {
+      const v = document.createElement("video"), cn = document.createElement("canvas"), src = URL.createObjectURL(f);
+      let ac, u, r, t, vis, st;
+      try {
+        v.playsInline = true;
+        v.preload = "auto";
+        v.src = src;
+        yield new Promise((ok, no) => {
+          v.onloadeddata = ok;
+          v.onerror = () => no(Error("Can not play it"));
+          setTimeout(() => no(Error("Too slow to open")), 3e4);
+        });
+        const w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 480 / Math.min(w, h)), x = cn.getContext("2d", { alpha: false });
+        cn.width = Math.round(w * k / 2) * 2;
+        cn.height = Math.round(h * k / 2) * 2;
+        ac = new AudioContext();
+        const to = ac.createMediaStreamDestination();
+        ac.createMediaElementSource(v).connect(to);
+        ac.resume();
+        st = cn.captureStream(30);
+        st.addTrack(to.stream.getAudioTracks()[0]);
+        const m = ["video/mp4", "video/webm"].find((t2) => MediaRecorder.isTypeSupported(t2));
+        r = new MediaRecorder(st, __spreadProps(__spreadValues({}, m && { mimeType: m }), { videoBitsPerSecond: 8e5, audioBitsPerSecond: 96e3 }));
+        u = sender2((r.mimeType || m || "video/mp4").split(";")[0], N);
+        const draw = () => {
+          x.drawImage(v, 0, 0, cn.width, cn.height);
+          if (!v.ended) v.requestVideoFrameCallback ? v.requestVideoFrameCallback(draw) : requestAnimationFrame(draw);
+        };
+        let at = 0, last = Date.now(), seen = -1;
+        yield new Promise((ok, no) => {
+          r.ondataavailable = (e) => e.data.size && u.add(e.data);
+          r.onerror = () => no(Error("Recorder"));
+          r.onstop = ok;
+          v.onerror = () => no(Error("Playback"));
+          v.onended = () => r.stop();
+          vis = () => {
+            if (document.hidden) {
+              v.pause();
+              if (r.state === "recording") r.pause();
+            } else {
+              last = Date.now();
+              v.play().catch(() => {
+              });
+              if (r.state === "paused") r.resume();
+            }
+          };
+          document.addEventListener("visibilitychange", vis);
+          t = setInterval(() => {
+            if (document.hidden) return;
+            if (v.currentTime !== at) {
+              at = v.currentTime;
+              last = Date.now();
+            } else if (Date.now() - last > 2e4) no(Error("It stopped"));
+            const n = Math.floor(at / v.duration * 100);
+            if (n === seen) return;
+            seen = n;
+            note.set({ done: n });
+            const left = Math.ceil((v.duration - at) / 60), a = "Preparing your video: " + n + "%. About " + left + (left === 1 ? " minute" : " minutes") + " left. Keep this page open and on the screen.";
+            say(a);
+            state(a, at / v.duration);
+          }, 500);
+          draw();
+          v.play().then(() => ac.state === "running" ? r.start(1e3) : no(Error("No sound")), no);
+        });
+        if (!u.blob.size || u.blob.size > f.size) throw Error("Not smaller");
+        up = u;
+        tries = 0;
+        return true;
+      } catch (e) {
+        console.warn(e);
+        u == null ? void 0 : u.drop();
+        if (r && r.state !== "inactive") {
+          r.onstop = null;
+          r.stop();
+        }
+        return false;
+      } finally {
+        clearInterval(t);
+        document.removeEventListener("visibilitychange", vis);
+        v.onerror = v.onended = null;
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        URL.revokeObjectURL(src);
+        st == null ? void 0 : st.getTracks().forEach((t2) => t2.stop());
+        ac == null ? void 0 : ac.close();
+        note.set(null);
+      }
+    });
+  }
+  function quick(M, input, a, f) {
+    return __async(this, null, function* () {
+      const v = document.createElement("video"), cn = document.createElement("canvas"), src = URL.createObjectURL(f);
+      let u, t, vis, out, stop;
+      try {
+        if (!v.requestVideoFrameCallback) return false;
+        v.muted = v.playsInline = true;
+        v.preload = "auto";
+        v.src = src;
+        yield new Promise((ok, no) => {
+          v.onloadeddata = ok;
+          v.onerror = () => no(Error("Can not play it"));
+          setTimeout(() => no(Error("Too slow to open")), 3e4);
+        });
+        const k = Math.min(1, 480 / Math.min(v.videoWidth, v.videoHeight)), x = cn.getContext("2d", { alpha: false }), q = new M.Quality({ bitrate: 8e5 });
+        cn.width = Math.round(v.videoWidth * k / 2) * 2;
+        cn.height = Math.round(v.videoHeight * k / 2) * 2;
+        const codec = yield M.getFirstEncodableVideoCodec(["avc", "vp9", "av1"], { width: cn.width, height: cn.height, quality: q });
+        if (!codec) return false;
+        u = sender2("video/mp4", N);
+        out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: "fragmented" }), target: new M.StreamTarget(new WritableStream({ write(c) {
+          if (c.position !== u.blob.size) throw Error("Unexpected order");
+          u.add(c.data);
+        } })) });
+        const vs = new M.CanvasSource(cn, { codec, quality: q }), as = a && new M.EncodedAudioPacketSource(yield a.getCodec());
+        out.addVideoTrack(vs);
+        if (as) out.addAudioTrack(as);
+        yield out.start();
+        let at = -1, end = false, wait = 0, got = 0, mark = 0, when = 0, rate = 2, last = Date.now(), seen = -1;
+        const sound = (() => __async(null, null, function* () {
+          if (!as) return;
+          let meta = { decoderConfig: yield a.getDecoderConfig() };
+          try {
+            for (var iter = __forAwait(new M.EncodedPacketSink(a).packets()), more, temp, error; more = !(temp = yield iter.next()).done; more = false) {
+              const p = temp.value;
+              if (stop) return;
+              if (p.timestamp < 0) continue;
+              while (!end && !stop && p.timestamp > at + 1) yield W(40);
+              yield as.add(p, meta);
+              meta = void 0;
+            }
+          } catch (temp) {
+            error = [temp];
+          } finally {
+            try {
+              more && (temp = iter.return) && (yield temp.call(iter));
+            } finally {
+              if (error)
+                throw error[0];
+            }
+          }
+          as.close();
+        }))();
+        sound.catch(() => {
+        });
+        const play = () => v.play().then(() => {
+          v.playbackRate = rate;
+        });
+        yield new Promise((ok, no) => {
+          sound.catch(no);
+          v.onerror = () => no(Error("Playback"));
+          v.onended = ok;
+          const frame = (_, m) => {
+            if (stop) return;
+            if (m.mediaTime > at + 0.03 && wait < 3) {
+              at = m.mediaTime;
+              got++;
+              wait++;
+              x.drawImage(v, 0, 0, cn.width, cn.height);
+              vs.add(at, 1 / 30).then(() => wait--, no);
+            }
+            v.requestVideoFrameCallback(frame);
+          };
+          v.requestVideoFrameCallback(frame);
+          vis = () => {
+            mark = 0;
+            if (document.hidden) v.pause();
+            else {
+              last = Date.now();
+              play().catch(() => {
+              });
+            }
+          };
+          document.addEventListener("visibilitychange", vis);
+          let was = -1, ran = 0, prev = 0;
+          t = setInterval(() => {
+            if (document.hidden) return void (prev = 0);
+            const c = v.currentTime, now = Date.now();
+            if (prev) ran += (now - prev) / 1e3;
+            prev = now;
+            if (c !== was) {
+              was = c;
+              last = now;
+            } else if (now - last > 2e4) no(Error("It stopped"));
+            if (!mark || c < when) {
+              mark = now;
+              when = c;
+              got = 0;
+            } else if (now - mark > 3e3 && c > when) {
+              const s2 = got / (c - when);
+              if (s2 < 14 && rate > 1) rate = Math.max(1, rate - 0.5);
+              else if (s2 > 22 && rate < 4) rate += 0.5;
+              v.playbackRate = rate;
+              mark = now;
+              when = c;
+              got = 0;
+            }
+            const n = Math.floor(c / v.duration * 100);
+            if (n === seen) return;
+            seen = n;
+            note.set({ done: n });
+            const left = Math.ceil((v.duration - c) / (ran > 4 ? c / ran : rate) / 60), z = "Preparing your video: " + n + "%. " + (left > 1 ? "About " + left + " minutes" : "Less than a minute") + " left. Keep this page open and on the screen.";
+            say(z);
+            state(z, c / v.duration);
+          }, 400);
+          play().catch(no);
+        });
+        while (wait) yield W(20);
+        end = true;
+        vs.close();
+        yield sound;
+        yield out.finalize();
+        if (u.blob.size > f.size) throw Error("Not smaller");
+        console.log("quick", codec, "speed", rate);
+        up = u;
+        tries = 0;
+        return true;
+      } catch (e) {
+        console.warn(e);
+        stop = true;
+        u == null ? void 0 : u.drop();
+        out == null ? void 0 : out.cancel().catch(() => {
+        });
+        return false;
+      } finally {
+        stop = true;
+        clearInterval(t);
+        document.removeEventListener("visibilitychange", vis);
+        v.onerror = v.onended = null;
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        URL.revokeObjectURL(src);
+      }
+    });
+  }
+  function shrink(f) {
+    return __async(this, null, function* () {
+      var _a;
+      if (tries > 1) return false;
+      let cv, u, last, t, M, input, a, seen = -1, big = false;
+      const phone = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent);
+      const about = (x) => note.set({ step: "preparing", tries, info: x + Math.round(f.size / 1048576) + " MB" });
+      about("");
+      try {
+        const r = yield fetch(LIB, { integrity: SRI }), l = URL.createObjectURL(new Blob([yield r.arrayBuffer()], { type: "text/javascript" }));
+        M = yield new Function("u", "return import(u)")(l);
+        input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(f, { useStreamReader: false }) });
+        const v = yield input.getPrimaryVideoTrack();
+        a = yield input.getPrimaryAudioTrack();
+        if (!v || f.size * 8 / (yield input.computeDuration()) < 15e5) return false;
+        const w = yield v.getDisplayWidth(), h = yield v.getDisplayHeight(), k = Math.min(1, 480 / Math.min(w, h)), even = (n) => Math.round(n * k / 2) * 2, fps = (yield v.computePacketStats(100)).averagePacketRate;
+        big = phone && (tries || f.size > 7e8 || w * h > 9e6 || w * h > 25e5 && navigator.deviceMemory < 4);
+        about(w + " × " + h + ", " + Math.round(fps) + " fps, ");
+        if (big && !tries && (yield quick(M, input, a, f))) return true;
+        if (big || tries) return yield replay(f);
+        u = sender2("video/mp4", N);
+        const target = new M.StreamTarget(new WritableStream({ write(c) {
+          if (c.position !== u.blob.size) throw Error("Unexpected order");
+          u.add(c.data);
+        } }));
+        cv = yield M.Conversion.init({
+          input,
+          tracks: "primary",
+          output: new M.Output({ format: new M.Mp4OutputFormat({ fastStart: "fragmented" }), target }),
+          video: __spreadValues({ width: even(w), height: even(h), fit: "fill", quality: new M.Quality({ bitrate: 8e5 }), forceTranscode: true }, fps > 31 && { frameRate: 30 })
+        });
+        if (!cv.isValid || cv.utilizedTracks.length < (a ? 2 : 1)) throw Error("Not supported here");
+        cv.onProgress = (p) => {
+          last = Date.now();
+          const n = Math.floor(p * 100);
+          if (n === seen) return;
+          seen = n;
+          note.set({ done: n });
+          const t2 = "Preparing your video: " + n + "%. Keep this page open and on the screen.";
+          say(t2);
+          state(t2 + " You can press " + X.submit_button + " when it is ready.", p);
+        };
+        last = Date.now();
+        t = setInterval(() => {
+          if (Date.now() - last > 45e3) cv.cancel();
+        }, 5e3);
+        yield cv.execute();
+        if (u.blob.size > f.size) throw Error("Not smaller");
+        up = u;
+        tries = 0;
+        return true;
+      } catch (e) {
+        console.warn(e);
+        u == null ? void 0 : u.drop();
+        clearInterval(t);
+        return heavy(f) ? !big && input && (yield quick(M, input, a, f)) || (yield replay(f)) : false;
+      } finally {
+        clearInterval(t);
+        (_a = input == null ? void 0 : input.dispose) == null ? void 0 : _a.call(input);
+        note.set(null);
+      }
+    });
+  }
+  const heavy = (f) => f.size > 1e8;
+  $("file").onchange = $("cap").onchange = (e) => __async(null, null, function* () {
+    var _a;
+    const f = e.target.files[0];
+    if (!f) return note.set(null);
+    const c = $("cam");
+    up == null ? void 0 : up.drop();
+    up = vid = null;
+    c.pause();
+    c.removeAttribute("src");
+    c.load();
+    $("dl").hidden = true;
+    msg("");
+    lock(true, "Preparing…");
+    say("Preparing your video. Keep this page open.");
+    state("Preparing your video. Keep this page open.");
+    let big = false;
+    const wl = yield (_a = navigator.wakeLock) == null ? void 0 : _a.request("screen").catch(() => {
+    });
+    if (!(yield shrink(f))) {
+      note.set(null);
+      up = sender2(f.type || "video/mp4", 2 * N);
+      up.add(f);
+      big = f.size > 1e8;
+    }
+    wl == null ? void 0 : wl.release();
+    e.target.value = "";
+    lock(false);
+    show2("Video ready");
+    state(big ? "Your video is ready, but this device could not make it smaller, so sending it can take a long time. Press " + X.submit_button + " to send it, or record your video here on this page: it is much faster." : "Your video is ready. Press " + X.submit_button + " to send it.", 0, "ready");
+  });
+  $("dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Talkasy " + s.lvl.replace(/^.*? · /, "").split(" · ")[0] + (vid.type.includes("webm") ? ".webm" : ".mp4");
+    a.click();
+  };
+  $("send").onclick = () => __async(null, null, function* () {
+    var _a;
+    if (busy) return;
+    if (rec && rec.state !== "inactive") return msg("Stop the recording first.");
+    if (!s.name.trim() || !/^\S+@\S+\.\S+$/.test(s.email.trim()) || !s.teacher) return msg("Write your name and email, and choose your teacher.");
+    if (!vid) return msg("Record or choose your video first.");
+    lock(true, "Sending…");
+    msg("");
+    const M = (n) => (n / 1048576).toFixed(1);
+    const wl = yield (_a = navigator.wakeLock) == null ? void 0 : _a.request("screen").catch(() => {
+    });
+    try {
+      yield up.finish(__spreadValues({}, s), (n, t, slow) => state((slow ? "The connection is slow. Trying again. " : "") + "Sending your video: " + Math.floor(n / t * 100) + "% (" + M(n) + " of " + M(t) + " MB). Keep this page open.", n ? n / t : null));
+      state(X.sent, 1, "ok");
+      say(X.sent);
+      vid = null;
+      $("dl").hidden = true;
+    } catch (e) {
+      state("Your video was not sent (" + e.message + "). " + (API ? "Press " + X.submit_button + " to try again, or save a copy first." : ""), 0, "bad");
+    }
+    wl == null ? void 0 : wl.release();
+    lock(false);
+  });
+  addEventListener("beforeunload", (e) => {
+    if (busy) e.preventDefault();
+  });
+  const BACKUP = { "levels": { "Partial · A1.1 · Beginner I": [{ "t": "Introduce yourself.", "b": "Say your name, your age and your city. Spell your last name.", "x": "", "e": "“My name is Carlos. I am 25.”" }, { "t": "Show and tell.", "b": "Show two things near you. Say what they are and the color.", "x": "", "e": "“This is my bag. It is blue.”" }, { "t": "My family.", "b": "Talk about two people in your family.", "x": "", "e": "“My sister is Laura. She is tall.”" }, { "t": "My room.", "b": "Say three things in your room. Say where one of them is.", "x": "", "e": "“There is a lamp. It is next to my bed.”" }, { "t": "True or false?", "b": "Say three sentences about you. One is false. Then say which one.", "x": "", "e": "“I am a doctor. I am from Santiago.”" }, { "t": "Meet Ana.", "b": "Ana says: “Hi! I’m Ana. How are you? Who is your best friend?” Answer Ana.", "x": "", "e": "" }], "Partial · A1.2 · Beginner II": [{ "t": "My morning.", "b": "Say three things you do in the morning.", "x": "Extra: say one thing you never do in the morning.", "e": "“I wake up at 6:30. I drink coffee.”" }, { "t": "Food I like.", "b": "Say two foods you like and one you don’t like.", "x": "Extra: say how often you eat them.", "e": "“I like rice. I don’t like fish.”" }, { "t": "At the restaurant.", "b": "The waiter says: “Hello! What would you like?” Order one food and one drink.", "x": "Extra: ask for the price.", "e": "“I’d like a pizza and a juice, please.”" }, { "t": "At the store.", "b": "Say three things you need from the store.", "x": "Extra: ask the price of one thing. “How much is the rice?”", "e": "“I need some rice and two onions.”" }, { "t": "My town.", "b": "Say two places in your town and what you can do there.", "x": "Extra: say where one of the places is.", "e": "“There is a park. You can run there.”" }, { "t": "You ask!", "b": "Ask a new friend two questions about their day.", "x": "Extra: ask one question about their Saturdays.", "e": "“What time do you wake up?”" }], "Partial · A1.3 · Beginner III": [{ "t": "Voice message.", "b": "Tell a friend three things you did last weekend. Use first, then and after that.", "x": "", "e": "“First, I cleaned my house.”" }, { "t": "Two places.", "b": "Think of two places you visited. Say two differences.", "x": "", "e": "“Samana is smaller than Santo Domingo.”" }, { "t": "At the doctor.", "b": "The doctor says: “What’s the matter? When did it start?” Answer the doctor.", "x": "", "e": "“I have a headache. It started yesterday.”" }, { "t": "A friend calls.", "b": "Your friend asks: “Where are you? What are you doing now?” Answer your friend.", "x": "", "e": "“I’m at home. I’m making a video.”" }, { "t": "My next trip.", "b": "Say where you are going to go and two things you are going to do there.", "x": "", "e": "“I’m going to visit my aunt.”" }, { "t": "Hotel problem.", "b": "You asked for two beds, but your room has one. Call the front desk and explain the problem.", "x": "", "e": "“Hello, I have a problem with my room.”" }], "Partial · A2.1 · Elementary I": [{ "t": "Then and now.", "b": "Think of your life when you were ten. Say what you used to do and what is different today.", "x": "", "e": "" }, { "t": "Rank it.", "b": "Choose three places for a vacation. Put them in order, from the worst to the best, and compare them.", "x": "", "e": "" }, { "t": "Health advisor.", "b": "A friend writes: “I sleep four hours and eat fast food every day.” Give your friend four pieces of advice.", "x": "", "e": "" }, { "t": "Call the travel agency.", "b": "Leave a voice message. Say where you want to go and when, and ask about the hotel and the price.", "x": "", "e": "" }, { "t": "First day at work.", "b": "Welcome a new colleague. Say what they should do, what they can do and what they can’t do.", "x": "", "e": "" }, { "t": "A day that changed my life.", "b": "Tell the story: before, that day and after.", "x": "", "e": "" }], "Partial · A2.2 · Elementary II": [{ "t": "Two truths and a lie.", "b": "Say three things you have done in your life. One is false. Then tell us which one, and say more about a true one.", "x": "", "e": "" }, { "t": "House rules.", "b": "Record a message for your new roommate with five rules of the house.", "x": "", "e": "" }, { "t": "Choose an apartment.", "b": "Apartment A is cheap, small and far from work. Apartment B is expensive, large and central. Choose one and explain why. Use too and enough.", "x": "", "e": "" }, { "t": "Mystery person.", "b": "Describe someone important to you without saying who it is. “This is a person who…” Say the name at the end.", "x": "", "e": "" }, { "t": "Green home.", "b": "Talk about two things you reuse or recycle. Say which habit is easy and which one is difficult.", "x": "", "e": "" }, { "t": "Answer the post.", "b": "A friend posts: “It’s OK to share photos of people without asking.” Do you agree? Give two reasons.", "x": "", "e": "" }], "Partial · A2.3 · Elementary III": [{ "t": "Interrupted!", "b": "Tell a true story that starts with “I was … when suddenly…” and say how it ended.", "x": "", "e": "" }, { "t": "Return it.", "b": "You bought headphones yesterday and they don’t work. Explain the problem to the store and ask for a solution.", "x": "", "e": "" }, { "t": "The chain.", "b": "Start with “If I miss the bus tomorrow, …” and continue with four more if sentences. Each one starts where the last one ended.", "x": "", "e": "" }, { "t": "Job interview.", "b": "The interviewer says: “Tell me about yourself. Why do you want this job? What will you do if a customer is angry?” Answer.", "x": "", "e": "" }, { "t": "Explain how.", "b": "Tell us how to solve a common problem at home. Say what you need and what you use it for.", "x": "", "e": "" }, { "t": "Event reporter.", "b": "Report on a concert, a party or a festival. What was happening when you arrived? What surprised you?", "x": "", "e": "" }], "Partial · B1.1 · Intermediate I": [{ "t": "Progress report.", "b": "Update your mentor on a personal goal: what you have been doing, what you have achieved and what comes next.", "x": "", "e": "" }, { "t": "Work from anywhere.", "b": "If your company let you work from any country, where would you go? How would your life change?", "x": "", "e": "" }, { "t": "Detective.", "b": "You arrive at the office on Monday. The lights are on, but every desk is empty. Give three possible explanations with might, could and must.", "x": "", "e": "" }, { "t": "One minute, no stopping.", "b": "Choose one topic and start right away: work-life balance, living in another country or a greener city. Speak for one minute without stopping.", "x": "", "e": "" }, { "t": "Read and retell.", "b": "Read this text, then tell the story in your own words and explain its message. “Every shop in a small town stopped using plastic bags. At first, many customers complained. A year later, the river was cleaner, and two families had opened a business that makes cloth bags.”", "x": "", "e": "" }, { "t": "Tour guide.", "b": "Recommend a place you know well. Say who would enjoy it, who wouldn’t, and why.", "x": "", "e": "" }], "Partial · B1.2 · Intermediate II": [{ "t": "News report.", "b": "Present a one-minute report on a problem in your community. Say what has been done and what is said about it.", "x": "", "e": "" }, { "t": "Both sides.", "b": "“Phones should be banned in schools.” Defend the idea first. Then argue against it.", "x": "", "e": "" }, { "t": "Chain of effects.", "b": "Food prices rise. Explain three things that happen as a result and how they are connected.", "x": "", "e": "" }, { "t": "Reply to the comment.", "b": "Someone writes: “Online classes are a waste of time.” Disagree respectfully and support your position.", "x": "", "e": "" }, { "t": "The dilemma.", "b": "A manager reads employees’ private messages to protect the company. Is it right? Decide and defend your decision.", "x": "", "e": "" }, { "t": "Community pitch.", "b": "You have a small budget to improve your neighborhood. Present the problem, your solution and the expected result.", "x": "", "e": "" }], "Partial · B1.3 · Intermediate III": [{ "t": "Report the conversation.", "b": "Marta said: “I can’t finish by Friday.” Luis answered: “I’ll help you, but I need the data today.” Tell your manager what they said and what was agreed.", "x": "", "e": "" }, { "t": "The mediator.", "b": "Two colleagues want the same week off. Speak to both of them and propose a compromise.", "x": "", "e": "" }, { "t": "Make it diplomatic.", "b": "Say these messages in a professional way: “Send me the report now.” “Your idea is bad.” “You’re late again.”", "x": "", "e": "" }, { "t": "If I had known.", "b": "Describe a decision you would have made differently, and what would have happened.", "x": "", "e": "" }, { "t": "Open the meeting.", "b": "Welcome the team, present three points for today and invite a quiet colleague to speak.", "x": "", "e": "" }, { "t": "Counteroffer.", "b": "A client wants a 20% discount, but you can only offer 10%. Leave a voice message with your offer and your reasons.", "x": "", "e": "" }], "Partial · B2.1 · Upper Intermediate I": [{ "t": "Find the flaw.", "b": "“Sales went up after we changed our logo, so the new logo increased sales.” Explain what is wrong with this argument and how you would test it.", "x": "", "e": "" }, { "t": "Expert panel.", "b": "The moderator asks: “Who is responsible when artificial intelligence makes a mistake?” Answer. Then respond to this: “Isn’t that unfair to small companies?”", "x": "", "e": "" }, { "t": "Concede and win.", "b": "Take a position on taxing imported products. Begin with the strongest point against you, then defend your view.", "x": "", "e": "" }, { "t": "Rewrite history.", "b": "Choose an invention. If it had never existed, how would life be different today?", "x": "", "e": "" }, { "t": "Data brief.", "b": "A company’s exports were 40 million in year one, 55 in year two and 48 in year three. Describe the trend, infer what may have happened and recommend a next step.", "x": "", "e": "" }, { "t": "Opening speech.", "b": "Open a conference on globalization with a one-minute speech. Begin with “Never before have we…”", "x": "", "e": "" }], "Partial · B2.2 · Upper Intermediate II": [{ "t": "Case study.", "b": "Daniel says yes to every task at work, although he is exhausted. Analyze what motivates him and recommend a change.", "x": "", "e": "" }, { "t": "Lost in translation.", "b": "Explain a saying from your country to a foreigner: the literal words, the real meaning, and when people use it.", "x": "", "e": "" }, { "t": "The critic.", "b": "Think of an ad or a viral video you remember. Explain how it tries to influence you and whether it works.", "x": "", "e": "" }, { "t": "Two interpretations.", "b": "A foreign colleague never says no. They say “That may be difficult.” Give two possible readings and say how you would respond.", "x": "", "e": "" }, { "t": "What bothers me is…", "b": "Talk about a social habit that bothers you. Then explain why other people might see it differently.", "x": "", "e": "" }, { "t": "The polite skeptic.", "b": "Someone says: “People who read the news every day are always better informed.” Express your doubts without sounding rude.", "x": "", "e": "" }], "Partial · B2.3 · Upper Intermediate III": [{ "t": "Crisis briefing.", "b": "Your company has lost customer data. Give a 90-second statement: what is known, what isn’t, and what happens next.", "x": "", "e": "" }, { "t": "Hostile question.", "b": "A journalist asks: “Why should anyone trust you again?” Answer without avoiding the question.", "x": "", "e": "" }, { "t": "One message, two audiences.", "b": "A project is three months late. Announce it to your team, then to your client.", "x": "", "e": "" }, { "t": "Opening position.", "b": "A key supplier has raised its prices by 15%. Open the negotiation: your position, your interests and your offer.", "x": "", "e": "" }, { "t": "Keynote opening.", "b": "Open a talk on leadership with a short story, a rhetorical question and a group of three ideas.", "x": "", "e": "" }, { "t": "One budget.", "b": "You can pay for staff training or new equipment, not both. Decide, and defend it against the strongest objection.", "x": "", "e": "" }], "Partial · C1.1 · Advanced I": [{ "t": "Peer review.", "b": "A study asked 30 volunteers about their sleep and concluded that sleeping more improves grades. Critique the method and the conclusion.", "x": "", "e": "" }, { "t": "Policy briefing.", "b": "Brief a minister on a four-day work week: benefits, costs and conditions. Include “Should the trial fail, …”", "x": "", "e": "" }, { "t": "Strategy autopsy.", "b": "Choose a company whose strategy failed. Explain what went wrong and what should have been done.", "x": "", "e": "" }, { "t": "Professor and parent.", "b": "Explain a complex idea from your field to an academic audience. Then explain it to a ten-year-old.", "x": "", "e": "" }, { "t": "Challenge the consensus.", "b": "Present a belief that is widely accepted in your field and question it with evidence.", "x": "", "e": "" }, { "t": "Impromptu lecture.", "b": "Choose one: opportunity cost, bias or the social contract. Start right away and speak for two minutes.", "x": "", "e": "" }], "Partial · C1.2 · Advanced II": [{ "t": "Say it three ways.", "b": "Say “That was an interesting presentation” sincerely, ironically and diplomatically. Explain what changed.", "x": "", "e": "" }, { "t": "The moderator.", "b": "One guest says free speech should have no limits. Another says hurtful words should be banned. Summarize both fairly and ask a question that moves the debate forward.", "x": "", "e": "" }, { "t": "Between the lines.", "b": "Your manager writes: “Good first draft. There are one or two small things we might look at again.” What might this really mean? Record your reply.", "x": "", "e": "" }, { "t": "Thought experiment.", "b": "A machine offers a lifetime of happiness, but none of it is real. Would you enter? Defend your answer.", "x": "", "e": "" }, { "t": "Change the register.", "b": "Give the same bad news to a close friend, then to a board of directors.", "x": "", "e": "" }, { "t": "Masters of understatement.", "b": "Describe a disastrous day using understatement and irony.", "x": "", "e": "" }], "Partial · C1.3 · Advanced III": [{ "t": "Keynote finale.", "b": "Deliver the last 90 seconds of a keynote on technology and society. End with a call to action.", "x": "", "e": "" }, { "t": "Press conference.", "b": "You are presenting a global health policy. Respond to: “Why do rich countries benefit first?” “What if it fails?” “Will you resign?”", "x": "", "e": "" }, { "t": "Three-way deal.", "b": "Three countries share a river. One needs it for farming, one for energy and one for drinking water. Propose an agreement they could all accept.", "x": "", "e": "" }, { "t": "Switch sides.", "b": "Defend automation as a chief executive. Then respond as a union leader.", "x": "", "e": "" }, { "t": "Ten years later.", "b": "Speak from ten years in the future and evaluate a global decision made today.", "x": "", "e": "" }, { "t": "Three pillars.", "b": "Present a policy framework with three pillars and defend the weakest one.", "x": "", "e": "" }], "Partial · C2.1 · Proficiency I": [{ "t": "Synthesis.", "b": "One author says growth is the only reliable way out of poverty. Another says growth without fair distribution only moves poverty elsewhere. Build one coherent position from both.", "x": "", "e": "" }, { "t": "Rival readings.", "b": "Choose a novel, a film or a painting. Present two interpretations that contradict each other and say which holds up better.", "x": "", "e": "" }, { "t": "Strongest version.", "b": "Choose a view you reject. Present it as its best defender would, then challenge it.", "x": "", "e": "" }, { "t": "Fine distinctions.", "b": "Explain the difference between knowledge and wisdom, or between guilt and shame, with your own examples.", "x": "", "e": "" }, { "t": "Three lenses.", "b": "Discuss inequality as an economist, then as a novelist, then as a biologist.", "x": "", "e": "" }, { "t": "Question yourself.", "b": "Can science ever be completely objective? Answer, then find the weak point in your own answer.", "x": "", "e": "" }], "Partial · C2.2 · Proficiency II": [{ "t": "Breaking news.", "b": "Report a trivial event at home as if it were major international news. Keep a straight face.", "x": "", "e": "" }, { "t": "Explain the joke.", "b": "Tell a joke from your culture. Explain why it is funny and what gets lost in English.", "x": "", "e": "" }, { "t": "Satirist.", "b": "Deliver a short satirical commentary on a modern habit. Then say where you drew the line, and why.", "x": "", "e": "" }, { "t": "Accents and assumptions.", "b": "Describe an accent you once found hard to follow. What made it hard, and what do listeners assume about its speakers?", "x": "", "e": "" }, { "t": "Double meaning.", "b": "Choose two English expressions with a double meaning. Act out a short scene for each.", "x": "", "e": "" }, { "t": "The comeback.", "b": "A colleague says: “Oh, great, another meeting. Just what I needed.” Respond three ways: play along, calm things down, and pretend you missed the irony.", "x": "", "e": "" }], "Partial · C2.3 · Proficiency III": [{ "t": "Mastery pitch.", "b": "Present a strategic proposal for an institution you care about in two minutes.", "x": "", "e": "" }, { "t": "The defense.", "b": "Defend that proposal against three objections: “It’s too expensive.” “It has been tried before.” “Who loses?”", "x": "", "e": "" }, { "t": "No preparation.", "b": "Choose silence, borders or inheritance and start speaking immediately. Make an original point.", "x": "", "e": "" }, { "t": "A statement both can sign.", "b": "One director wants to close a campus and the other wants to save it. Address them both and propose a joint statement.", "x": "", "e": "" }, { "t": "One saying, three voices.", "b": "Take a saying from your language. Deliver its idea in English as a toast, as a legal warning and as a political speech.", "x": "", "e": "" }, { "t": "The last word.", "b": "Defend a philosophical position you hold, then acknowledge its limits with elegance.", "x": "", "e": "" }] }, "teachers": ["Abby", "Ambar", "Deidi", "Jesus De La Cruz", "Jorge Calderon", "Lismerlin", "Mariela", "Paola", "Stanley", "Isidro", "Lilian", "David", "Anyelani", "Laura"] };
+  function load() {
+    return __async(this, null, function* () {
+      let why = "";
+      for (let i = 0; i < 3; i++) {
+        let t;
+        try {
+          const r = yield Promise.race([fetch(API), new Promise((_, no) => {
+            t = setTimeout(() => no(Error("Too slow")), 15e3);
+          })]);
+          if (!r.ok) throw Error("HTTP " + r.status);
+          const j = yield r.json();
+          if (!j.levels || !j.teachers) throw Error(j.error || "Empty answer");
+          return j;
+        } catch (e) {
+          why = e.message || e.name;
+        } finally {
+          clearTimeout(t);
+        }
+        yield W(1e3 * (i + 1));
+      }
+      console.warn("Backup activities:", why);
+      return __spreadProps(__spreadValues({}, BACKUP), { why });
+    });
+  }
+  load().then((r) => {
+    L = r.levels;
+    for (const k in r.texts || {}) if (k in X) X[k] = r.texts[k];
+    texts2();
+    add("teacher", r.teachers);
+    add("lvl", Object.keys(L));
+    let o = {};
+    try {
+      o = JSON.parse(sessionStorage.getItem("tv")) || {};
+    } catch (e) {
+    }
+    const c = note.get(), hit = c.step && Date.now() - c.at < 864e5;
+    tries = c.tries || 0;
+    if (hit) {
+      o = __spreadValues(__spreadValues({}, o), c.s);
+      if (c.step === "preparing") tries++;
+      note.set({ step: "", tries, done: 0, info: "" });
+    }
+    F.forEach((k) => {
+      if (typeof o[k] === "string") s[k] = o[k];
+    });
+    if (!L[s.lvl]) s.lvl = "";
+    F.forEach((k) => $(k).value = s[k]);
+    acts2();
+    if (hit) {
+      state(c.step === "preparing" ? "Your browser closed while it was preparing your video (" + (c.done || 0) + "%, " + c.info + "). Nothing was sent. Choose the same video again: this time the page will use another way." : "Your browser closed while you were choosing a video. Nothing was sent. Close other apps and choose it again.", 0, "bad");
+      $("go").scrollIntoView({ block: "center" });
+    }
+    if (r.why) {
+      const p = document.createElement("p");
+      p.style.cssText = "font-size:13px;margin:8px 0 0";
+      p.textContent = "Backup copy of the activities (" + r.why + "). " + navigator.userAgent;
+      document.querySelector("main").append(p);
+    }
+  }).catch((e) => {
+    $("wait").hidden = false;
+    $("wait").innerHTML = '<p class="e">The activities did not load. Reload the page. (' + E(e.message) + ")</p>";
+  });
+  texts2();
+  camera();
+  window.talkasyReady = true;
+}
+</script></body></html>
