@@ -106,7 +106,7 @@ function sender(type,n){
    if(off)return;
    if(r.ok){id=id||r.id;bad=0;if(r.done)return;next=r.next;step(next/blob.size)}
    else if(r.fatal&&id&&r.error==='The upload expired'&&!lost++){id=null;next=bad=0}
-   else{if(r.fatal||++bad>8)throw Error(r.error||'No connection');await W(Math.min(1000*2**bad,20000)*(.5+Math.random()/2))}}}
+   else{if(r.fatal||++bad>15)throw Error(r.error||'No connection');await W(Math.min(1000*2**bad,20000)*(.5+Math.random()/2))}}}
  const kick=()=>run||(run=go().finally(()=>run=null));
  return{add(b){blob=new Blob([blob,b],{type});kick().catch(()=>{})},get blob(){return blob},drop(){off=true},
   async finish(i,f){await run?.catch(()=>{});info=i;bad=0;step=f;f(next/blob.size);try{await kick()}finally{info=null}}}}
@@ -134,7 +134,7 @@ $('stop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
 // Makes a heavy video smaller on the device, and sends it while it does. The sound is kept as it is.
 // Returns false when the device can't do it or the video is already light: then the original is sent.
 async function shrink(f){
- let cv,u,last=Date.now(),t;
+ let cv,u,last,t;
  try{
   const r=await fetch(LIB,{integrity:SRI}),l=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'text/javascript'})),M=await import(l);
   const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)}),v=await input.getPrimaryVideoTrack(),a=await input.getPrimaryAudioTrack();
@@ -146,8 +146,8 @@ async function shrink(f){
    video:{width:even(w),height:even(h),fit:'fill',quality:new M.Quality({bitrate:8e5}),forceTranscode:true,...(fps>31&&{frameRate:30})}});
   if(!cv.isValid||cv.utilizedTracks.length<(a?2:1))throw Error('Not supported here');
   cv.onProgress=p=>{last=Date.now();say('Preparing your video: '+Math.floor(p*100)+'%. Keep this page open.')};
-  t=setInterval(()=>{if(Date.now()-last>45000)cv.cancel()},5000);
-  await cv.execute();up=u;return true
+  last=Date.now();t=setInterval(()=>{if(Date.now()-last>45000)cv.cancel()},5000);
+  await cv.execute();if(u.blob.size>f.size)throw Error('Not smaller');up=u;return true
  }catch(e){console.warn(e);u?.drop();return false}finally{clearInterval(t)}}
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
