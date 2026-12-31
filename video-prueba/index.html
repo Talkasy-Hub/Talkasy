@@ -19,6 +19,8 @@ input[type=text],select{width:100%;min-height:44px;font:inherit;color:var(--ink)
 button{font:inherit;font-weight:600;line-height:1.2;min-height:44px;padding:0 20px;border-radius:4px;border:1px solid var(--navy);cursor:pointer;background:var(--navy);color:var(--on)}
 button.g{background:none;color:var(--navy)}button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#go{margin-top:12px;border:2px solid var(--navy)}#go p{font-weight:600}#go.bad{border-color:var(--red)}#go.bad p{color:var(--red)}#go.ok{border-color:light-dark(#1b7f3b,#6fd693)}#go.ok p{color:light-dark(#1b7f3b,#6fd693);font-size:20px}
+progress{width:100%;height:14px;margin-top:10px;display:block;accent-color:var(--navy)}
 nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 video{width:100%;aspect-ratio:4/3;background:#0b1440;border-radius:6px;display:block;margin-bottom:12px;object-fit:cover}
 .bt button,.f{width:100%}
@@ -49,6 +51,7 @@ video{width:100%;aspect-ratio:4/3;background:#0b1440;border-radius:6px;display:b
 </div>
 <div class="c" id="nb" style="margin-top:12px"><label class="q" for="notes" data-t="notes_label"></label><input type="text" id="notes"></div>
 <nav style="margin-top:12px"><button id="send" data-t="submit_button"></button><p class="e" id="msg" role="alert"></p></nav>
+<div class="c" id="go" hidden><p id="gt" role="status"></p><progress id="bar" max="1"></progress></div>
 </div>
 </main>
 <script>{
@@ -78,7 +81,10 @@ const X={
 "sent": "Your video was sent. You can close this page."
 };
 const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),W=t=>new Promise(r=>setTimeout(r,t));
-const add=(i,a)=>a.forEach(v=>$(i).add(new Option(v,v))),say=t=>$('st').textContent=t,msg=t=>$('msg').textContent=t,mb=b=>(b.size/1048576).toFixed(1)+' MB';
+const add=(i,a)=>a.forEach(v=>$(i).add(new Option(v,v))),say=t=>$('st').textContent=t,msg=t=>$('msg').textContent=t,
+// The box under Submit always says what is happening: preparing, sending, sent or not sent.
+state=(t,p,k='')=>{$('go').hidden=!t;$('go').className='c '+k;$('gt').textContent=t;$('bar').hidden=!!k;if(p==null)$('bar').removeAttribute('value');else $('bar').value=p},
+lock=(b,t)=>{busy=b;for(const i of ['send','start','file'])$(i).disabled=b;$('send').textContent=t||X.submit_button},mb=b=>(b.size/1048576).toFixed(1)+' MB';
 let L={},s={name:'',teacher:'',email:'',lvl:'',notes:''},vid=null,up=null,busy=false,stream,rec,tick,url;
 function texts(){
  for(const k of ['name_label','email_label','teacher_label','level_label','start_button','pause_button','continue_button','stop_button','file_button','submit_button','sent'])X[k]=X[k]||D[k];
@@ -93,6 +99,13 @@ function acts(){
 function save(){try{sessionStorage.setItem('tv',JSON.stringify(s))}catch{}}
 F.forEach(k=>$(k).addEventListener('input',()=>{s[k]=$(k).value;msg('');save();if(k==='lvl')acts()}));
 
+// If the browser closes by itself while it prepares a video (a phone can run out of memory), this note stays on the device.
+// The next visit explains it, gives back what was written, and tries a lighter way. The third time it sends the original.
+const note={get(){try{return JSON.parse(localStorage.getItem('tv-note'))||{}}catch{return{}}},set(o){try{o?localStorage.setItem('tv-note',JSON.stringify({...note.get(),...o,s,at:Date.now()})):localStorage.removeItem('tv-note')}catch{}}};
+let tries=0;
+addEventListener('pagehide',()=>{if(note.get().step)note.set(tries?{step:'',tries}:null)});
+$('file').addEventListener('click',()=>note.set({step:'choosing',tries}));
+$('file').addEventListener('cancel',()=>note.set(tries?{step:'',tries}:null));
 async function post(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});return r.json()}
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
 // Sends the video in pieces while it is being recorded. The last piece waits for Submit, so nothing is delivered before.
@@ -104,17 +117,17 @@ function sender(type,n){
   while(more()&&!off){let r;const to=Math.min(next+n,blob.size),last=info&&to===blob.size;
    try{r=!id?await post({action:'start',type,size:blob.size}):bad?await post({action:'status',id}):await post({action:'chunk',id,start:next,data:await b64(blob.slice(next,to)),...(last&&{info})})}catch{r={ok:false}}
    if(off)return;
-   if(r.ok){id=id||r.id;bad=0;if(r.done)return;next=r.next;step(next/blob.size)}
+   if(r.ok){id=id||r.id;bad=0;if(r.done)return;next=r.next;step(next,blob.size)}
    else if(r.fatal&&id&&r.error==='The upload expired'&&!lost++){id=null;next=bad=0}
-   else{if(r.fatal||++bad>15)throw Error(r.error||'No connection');await W(Math.min(1000*2**bad,20000)*(.5+Math.random()/2))}}}
+   else{if(r.fatal||++bad>15)throw Error(r.error||'No connection');step(next,blob.size,true);await W(Math.min(1000*2**bad,20000)*(.5+Math.random()/2))}}}
  const kick=()=>run||(run=go().finally(()=>run=null));
  return{add(b){blob=new Blob([blob,b],{type});kick().catch(()=>{})},get blob(){return blob},drop(){off=true},
-  async finish(i,f){await run?.catch(()=>{});info=i;bad=0;step=f;f(next/blob.size);try{await kick()}finally{info=null}}}}
+  async finish(i,f){step=f;f(next,blob.size);await run?.catch(()=>{});info=i;bad=0;f(next,blob.size);try{await kick()}finally{info=null;step=()=>{}}}}}
 
 function show(t){vid=up.blob;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(vid);const c=$('cam');c.srcObject=null;c.muted=false;c.controls=true;c.src=url;say(t+' ('+mb(vid)+'). Watch it, then press '+X.submit_button+'.');msg('');$('dl').hidden=!API}
 function idle(){clearInterval(tick);stream?.getTracks().forEach(t=>t.stop());stream=null;$('stop').hidden=$('pause').hidden=true;$('start').hidden=$('fl').hidden=false;$('lvl').disabled=false;$('v').classList.remove('rec')}
 $('start').onclick=async()=>{
- $('start').disabled=true;
+ state(''); $('start').disabled=true;
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,frameRate:{ideal:24,max:30},facingMode:'user'},audio:true});
   const m=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -131,44 +144,82 @@ $('start').onclick=async()=>{
  $('start').disabled=false};
 $('pause').onclick=()=>{if(rec.state==='recording')rec.pause();else if(rec.state==='paused')rec.resume()};
 $('stop').onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop()};
+// The light way to make a video smaller: it plays the video once and records it again in a small size.
+// It takes as long as the video, but it needs little memory, so it is for phones with very heavy videos.
+async function replay(f){
+ const v=document.createElement('video'),cn=document.createElement('canvas'),src=URL.createObjectURL(f);let ac,u,r,t,vis,st;
+ try{
+  v.playsInline=true;v.preload='auto';v.src=src;
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Can not play it'));setTimeout(()=>no(Error('Too slow to open')),30000)});
+  const w=v.videoWidth,h=v.videoHeight,k=Math.min(1,480/Math.min(w,h)),x=cn.getContext('2d',{alpha:false});
+  cn.width=Math.round(w*k/2)*2;cn.height=Math.round(h*k/2)*2;
+  ac=new AudioContext();const to=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(to);ac.resume();
+  st=cn.captureStream(30);st.addTrack(to.stream.getAudioTracks()[0]);
+  const m=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  r=new MediaRecorder(st,{...(m&&{mimeType:m}),videoBitsPerSecond:8e5,audioBitsPerSecond:96000});
+  u=sender((r.mimeType||m||'video/mp4').split(';')[0],N);
+  const draw=()=>{x.drawImage(v,0,0,cn.width,cn.height);if(!v.ended)v.requestVideoFrameCallback?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw)};
+  let at=0,last=Date.now(),seen=-1;
+  await new Promise((ok,no)=>{
+   r.ondataavailable=e=>e.data.size&&u.add(e.data);r.onerror=()=>no(Error('Recorder'));r.onstop=ok;
+   v.onerror=()=>no(Error('Playback'));v.onended=()=>r.stop();
+   vis=()=>{if(document.hidden){v.pause();if(r.state==='recording')r.pause()}else{last=Date.now();v.play().catch(()=>{});if(r.state==='paused')r.resume()}};
+   document.addEventListener('visibilitychange',vis);
+   t=setInterval(()=>{
+    if(document.hidden)return;
+    if(v.currentTime!==at){at=v.currentTime;last=Date.now()}else if(Date.now()-last>20000)no(Error('It stopped'));
+    const n=Math.floor(at/v.duration*100);if(n===seen)return;seen=n;note.set({done:n});
+    const left=Math.ceil((v.duration-at)/60),a='Preparing your video: '+n+'%. About '+left+(left===1?' minute':' minutes')+' left. Keep this page open and on the screen.';say(a);state(a,at/v.duration)},500);
+   draw();v.play().then(()=>ac.state==='running'?r.start(1000):no(Error('No sound')),no)});
+  if(!u.blob.size||u.blob.size>f.size)throw Error('Not smaller');
+  up=u;tries=0;return true
+ }catch(e){console.warn(e);u?.drop();if(r&&r.state!=='inactive'){r.onstop=null;r.stop()}return false}
+ finally{clearInterval(t);document.removeEventListener('visibilitychange',vis);v.onerror=v.onended=null;v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(src);st?.getTracks().forEach(t=>t.stop());ac?.close();note.set(null)}}
 // Makes a heavy video smaller on the device, and sends it while it does. The sound is kept as it is.
 // Returns false when the device can't do it or the video is already light: then the original is sent.
 async function shrink(f){
- let cv,u,last,t;
+ if(tries>1)return false;
+ let cv,u,last,t,seen=-1,big=false;const phone=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent);const about=x=>note.set({step:'preparing',tries,info:x+Math.round(f.size/1048576)+' MB'});about('');
  try{
   const r=await fetch(LIB,{integrity:SRI}),l=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'text/javascript'})),M=await import(l);
-  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)}),v=await input.getPrimaryVideoTrack(),a=await input.getPrimaryAudioTrack();
+  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f,{useStreamReader:false})}),v=await input.getPrimaryVideoTrack(),a=await input.getPrimaryAudioTrack();
   if(!v||f.size*8/await input.computeDuration()<15e5)return false;
-  const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),k=Math.min(1,480/Math.min(w,h)),even=n=>Math.round(n*k/2)*2,fps=(await v.computePacketStats(100)).averagePacketRate;
+  const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),k=Math.min(1,480/Math.min(w,h)),even=n=>Math.round(n*k/2)*2,fps=(await v.computePacketStats(100)).averagePacketRate;big=phone&&(tries||f.size>7e8||w*h>9e6||w*h>25e5&&navigator.deviceMemory<4);about(w+' × '+h+', '+Math.round(fps)+' fps, ');if(big||tries){input.dispose?.();return await replay(f)}
   u=sender('video/mp4',N);
   const target=new M.StreamTarget(new WritableStream({write(c){if(c.position!==u.blob.size)throw Error('Unexpected order');u.add(c.data)}}));
   cv=await M.Conversion.init({input,tracks:'primary',output:new M.Output({format:new M.Mp4OutputFormat({fastStart:'fragmented'}),target}),
    video:{width:even(w),height:even(h),fit:'fill',quality:new M.Quality({bitrate:8e5}),forceTranscode:true,...(fps>31&&{frameRate:30})}});
   if(!cv.isValid||cv.utilizedTracks.length<(a?2:1))throw Error('Not supported here');
-  cv.onProgress=p=>{last=Date.now();say('Preparing your video: '+Math.floor(p*100)+'%. Keep this page open.')};
+  cv.onProgress=p=>{last=Date.now();const n=Math.floor(p*100);if(n===seen)return;seen=n;note.set({done:n});const t='Preparing your video: '+n+'%. Keep this page open and on the screen.';say(t);state(t+' You can press '+X.submit_button+' when it is ready.',p)};
   last=Date.now();t=setInterval(()=>{if(Date.now()-last>45000)cv.cancel()},5000);
-  await cv.execute();if(u.blob.size>f.size)throw Error('Not smaller');up=u;return true
- }catch(e){console.warn(e);u?.drop();return false}finally{clearInterval(t)}}
+  await cv.execute();if(u.blob.size>f.size)throw Error('Not smaller');up=u;tries=0;return true
+ }catch(e){console.warn(e);u?.drop();clearInterval(t);return heavy(f)?await replay(f):false}finally{clearInterval(t);note.set(null)}}
+const heavy=f=>f.size>1e8;
 $('file').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- const lock=b=>{busy=b;for(const i of ['send','start','file'])$(i).disabled=b},c=$('cam');
- up?.drop();up=vid=null;c.pause();c.removeAttribute('src');c.load();$('dl').hidden=true;msg('');lock(true);say('Preparing your video. Keep this page open.');
- const wl=await navigator.wakeLock?.request('screen').catch(()=>{});
- if(!await shrink(f)){up=sender(f.type||'video/mp4',2*N);up.add(f)}
- wl?.release();e.target.value='';lock(false);show('Video ready')};
+ const f=e.target.files[0];if(!f)return note.set(null);
+ const c=$('cam');
+ up?.drop();up=vid=null;c.pause();c.removeAttribute('src');c.load();$('dl').hidden=true;msg('');lock(true,'Preparing…');say('Preparing your video. Keep this page open.');state('Preparing your video. Keep this page open.');
+ let big=false;const wl=await navigator.wakeLock?.request('screen').catch(()=>{});
+ if(!await shrink(f)){note.set(null);up=sender(f.type||'video/mp4',2*N);up.add(f);big=f.size>1e8}
+ wl?.release();e.target.value='';lock(false);show('Video ready');state(big?'Your video is ready, but this device could not make it smaller, so sending it can take a long time. Press '+X.submit_button+' to send it, or record your video here on this page: it is much faster.':'Your video is ready. Press '+X.submit_button+' to send it.',0,'ready')};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='Talkasy '+s.lvl.replace(/^.*? · /,'').split(' · ')[0]+(vid.type.includes('webm')?'.webm':'.mp4');a.click()};
 $('send').onclick=async()=>{
  if(busy)return;
  if(rec&&rec.state!=='inactive')return msg('Stop the recording first.');
  if(!s.name.trim()||!/^\S+@\S+\.\S+$/.test(s.email.trim())||!s.teacher)return msg('Write your name and email, and choose your teacher.');
  if(!vid)return msg('Record or choose your video first.');
- const lock=b=>{busy=b;for(const i of ['send','start','file'])$(i).disabled=b};lock(true);
- try{await up.finish({...s},p=>msg('Sending '+Math.floor(p*100)+'%. Keep this page open.'));msg(X.sent);vid=null;$('dl').hidden=true}
- catch(e){msg('Your video was not sent ('+e.message+'). '+(API?'Save a copy and try again.':''))}
+ lock(true,'Sending…');msg('');const M=n=>(n/1048576).toFixed(1);
+ const wl=await navigator.wakeLock?.request('screen').catch(()=>{});
+ try{await up.finish({...s},(n,t,slow)=>state((slow?'The connection is slow. Trying again. ':'')+'Sending your video: '+Math.floor(n/t*100)+'% ('+M(n)+' of '+M(t)+' MB). Keep this page open.',n?n/t:null));state(X.sent,1,'ok');say(X.sent);vid=null;$('dl').hidden=true}
+ catch(e){state('Your video was not sent ('+e.message+'). '+(API?'Press '+X.submit_button+' to try again, or save a copy first.':''),0,'bad')}
+ wl?.release();
  lock(false)};
+addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 fetch(API).then(r=>r.json()).then(r=>{L=r.levels;for(const k in r.texts||{})if(k in X)X[k]=r.texts[k];
  texts();add('teacher',r.teachers);add('lvl',Object.keys(L));
  let o={};try{o=JSON.parse(sessionStorage.getItem('tv'))||{}}catch{}
- F.forEach(k=>{if(typeof o[k]==='string')s[k]=o[k]});if(!L[s.lvl])s.lvl='';F.forEach(k=>$(k).value=s[k]);acts()}).catch(()=>{$('wait').innerHTML='<p class="e">The activities did not load. Reload the page.</p>'});
+ const c=note.get(),hit=c.step&&Date.now()-c.at<864e5;tries=c.tries||0;if(hit){o={...o,...c.s};if(c.step==='preparing')tries++;note.set({step:'',tries,done:0,info:''})}
+ F.forEach(k=>{if(typeof o[k]==='string')s[k]=o[k]});if(!L[s.lvl])s.lvl='';F.forEach(k=>$(k).value=s[k]);acts();
+ if(hit){state(c.step==='preparing'?'Your browser closed while it was preparing your video ('+(c.done||0)+'%, '+c.info+'). Nothing was sent. Choose the same video again: this time the page will use another way.':'Your browser closed while you were choosing a video. Nothing was sent. Close other apps and choose it again.',0,'bad');$('go').scrollIntoView({block:'center'})}}).catch(()=>{$('wait').innerHTML='<p class="e">The activities did not load. Reload the page.</p>'});
 texts();
 }</script></body></html>
