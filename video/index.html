@@ -105,6 +105,7 @@ var __async = (__this, __arguments, generator) => {
 var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")]) ? it.call(obj) : (obj = obj[__knownSymbol("iterator")](), it = {}, method = (key, fn) => (fn = obj[key]) && (it[key] = (arg) => new Promise((yes, no, done) => (arg = fn.call(obj, arg), done = arg.done, Promise.resolve(arg.value).then((value) => yes({ value, done }), no)))), method("next"), method("return"), it);
 {
   let texts2 = function() {
+    if (A) for (const k in X) X[k] = w(X[k]);
     for (const k of ["name_label", "email_label", "teacher_label", "level_label", "start_button", "pause_button", "continue_button", "stop_button", "file_button", "submit_button", "sent"]) X[k] = X[k] || D[k];
     document.querySelectorAll("[data-t]").forEach((e) => {
       e.textContent = X[e.dataset.t];
@@ -116,12 +117,28 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     $("pause").textContent = X.pause_button;
     $("stop").textContent = X.stop_button;
     say(X.video_help);
+  }, card2 = function(cn, time) {
+    cn.width = 640;
+    cn.height = 360;
+    const c = cn.getContext("2d", { alpha: false }), t = (x, y, z, f) => {
+      c.font = f + "px sans-serif";
+      c.fillText(x, 320, y, z);
+    };
+    c.fillStyle = "#02126b";
+    c.fillRect(0, 0, 640, 360);
+    c.fillStyle = "#fff";
+    c.textAlign = "center";
+    t("AUDIO", 130, 600, 64);
+    t(s.name || "", 195, 600, 30);
+    t(s.lvl || "", 240, 600, 24);
+    c.fillStyle = "#ffc21a";
+    t(time, 305, 600, 34);
   }, acts2 = function() {
     $("work").hidden = !s.lvl;
     $("wait").hidden = !!s.lvl || !X.choose;
     if (!s.lvl) return;
     const a = L[s.lvl];
-    $("acts").innerHTML = `<div class="c sec"><h2>${E(s.lvl)}</h2><p>${a.length} activities, one video.</p></div>` + a.map((x, i) => `<div class="c"><h3>${i + 1}. ${E(x.t)}</h3><p>${E(x.b)}</p>${x.e ? `<p class="ex"><b>💡 ${E(X.example_label || "Example")}:</b> ${E(x.e)}</p>` : ""}${x.x ? `<p class="x">${E(x.x)}</p>` : ""}</div>`).join("");
+    $("acts").innerHTML = `<div class="c sec"><h2>${E(s.lvl)}</h2><p>${a.length} activities, one ${A ? "audio" : "video"}.</p></div>` + a.map((x, i) => `<div class="c"><h3>${i + 1}. ${E(x.t)}</h3><p>${E(x.b)}</p>${x.e ? `<p class="ex"><b>💡 ${E(X.example_label || "Example")}:</b> ${E(x.e)}</p>` : ""}${x.x ? `<p class="x">${E(x.x)}</p>` : ""}</div>`).join("");
   }, save2 = function() {
     try {
       sessionStorage.setItem("tv", JSON.stringify(s));
@@ -213,7 +230,7 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     $("lvl").disabled = false;
     $("v").classList.remove("rec");
   };
-  var texts = texts2, acts = acts2, save = save2, sender = sender2, show = show2, idle = idle2;
+  var texts = texts2, card = card2, acts = acts2, save = save2, sender = sender2, show = show2, idle = idle2;
   const API = "https://script.google.com/macros/s/AKfycbzjOCzHCIw4QdDX28AJ6UEmFSGYv3HQI5Byd8llEKQ47urpXXDWJziF1Utd0Vn1LVU/exec", F = ["name", "email", "teacher", "lvl", "notes"], N = 4194304, LIB = "https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs", SRI = "sha384-Beo3SiGBDl8fGofUYw5nV0txFpcr11jjfjtbG4ksUxkJfCNUCI1VfX7uirqYnvAt";
   const X = {
     "title": "Talkasy.",
@@ -238,10 +255,10 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     "sent": "Your video was sent. You can close this page."
   };
   const $ = (i) => document.getElementById(i), E = (s2) => String(s2).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"), W = (t) => new Promise((r) => setTimeout(r, t));
-  const add = (i, a) => a.forEach((v) => $(i).add(new Option(v, v))), say = (t) => $("st").textContent = t, msg = (t) => $("msg").textContent = t, state = (t, p, k = "") => {
+  const add = (i, a) => a.forEach((v) => $(i).add(new Option(v, v))), say = (t) => $("st").textContent = w(t), msg = (t) => $("msg").textContent = w(t), state = (t, p, k = "") => {
     $("go").hidden = !t;
     $("go").className = "c " + k;
-    $("gt").textContent = t;
+    $("gt").textContent = w(t);
     $("bar").hidden = !!k;
     if (p == null) $("bar").removeAttribute("value");
     else $("bar").value = p;
@@ -253,10 +270,16 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
   let noRec = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   const camera = () => {
     $("start").hidden = noRec;
-    $("cl").hidden = !noRec;
+    $("cl").hidden = !noRec || A;
   };
   let L = {}, s = { name: "", teacher: "", email: "", lvl: "", notes: "" }, vid = null, up = null, busy = false, stream, rec, tick, url;
   const D = __spreadValues({}, X);
+  const A = /[?&]audio\b/.test(location.search), w = (t) => A ? String(t).replace(/\ba video/g, "an audio").replace(/video/g, "audio").replace(/Video/g, "Audio").replace(/camera and microphone/g, "microphone").replace(/camera/g, "microphone").replace(/Watch it/g, "Listen to it") : t;
+  if (A) {
+    $("file").accept = "audio/*,.m4a,.mp3,.ogg,.oga,.opus,.wav,.aac";
+    document.title = w(document.title);
+  }
+  const mmss = (n) => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
   F.forEach((k) => $(k).addEventListener("input", () => {
     s[k] = $(k).value;
     msg("");
@@ -300,11 +323,18 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     state("");
     $("start").disabled = true;
     const late = setTimeout(() => {
-      $("cl").hidden = false;
-      say("Waiting for the camera. Allow it, or press “Record with my phone's camera”.");
+      $("cl").hidden = A;
+      say(A ? "Waiting for the microphone. Allow it, or choose an audio you already have." : "Waiting for the camera. Allow it, or press “Record with my phone's camera”.");
     }, 8e3);
     try {
-      stream = yield navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, frameRate: { ideal: 24, max: 30 }, facingMode: "user" }, audio: true });
+      stream = yield navigator.mediaDevices.getUserMedia(A ? { audio: true } : { video: { width: 640, height: 480, frameRate: { ideal: 24, max: 30 }, facingMode: "user" }, audio: true });
+      let cn;
+      if (A) {
+        cn = document.createElement("canvas");
+        card2(cn, "0:00");
+        const mic = stream;
+        stream = new MediaStream([...cn.captureStream(5).getVideoTracks(), ...mic.getAudioTracks()]);
+      }
       const m = ["video/mp4", "video/webm"].find((t2) => MediaRecorder.isTypeSupported(t2));
       rec = new MediaRecorder(stream, __spreadProps(__spreadValues({}, m && { mimeType: m }), { videoBitsPerSecond: 7e5, audioBitsPerSecond: 64e3 }));
       up == null ? void 0 : up.drop();
@@ -334,6 +364,7 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
         if (rec.state === "recording") ms += d - t;
         t = d;
         const n = Math.floor(ms / 1e3);
+        if (cn) card2(cn, mmss(n));
         say((rec.state === "paused" ? "Paused " : "Recording ") + Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"));
       };
       f();
@@ -353,7 +384,7 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
       idle2();
       $("start").hidden = false;
       $("start").textContent = "Try again here";
-      say("This browser can not use the camera here. Allow the camera and microphone and try again, or press “Record with my phone's camera”, or choose a video you already have.");
+      say(A ? "This browser can not use the microphone here. Allow it and try again, or choose an audio you already have." : "This browser can not use the camera here. Allow the camera and microphone and try again, or press “Record with my phone's camera”, or choose a video you already have.");
     }
     clearTimeout(late);
     $("start").disabled = false;
@@ -378,8 +409,8 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
           v.onerror = () => no(Error("Can not play it"));
           setTimeout(() => no(Error("Too slow to open")), 3e4);
         });
-        const w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 480 / Math.min(w, h)), x = cn.getContext("2d", { alpha: false });
-        cn.width = Math.round(w * k / 2) * 2;
+        const w2 = v.videoWidth, h = v.videoHeight, k = Math.min(1, 480 / Math.min(w2, h)), x = cn.getContext("2d", { alpha: false });
+        cn.width = Math.round(w2 * k / 2) * 2;
         cn.height = Math.round(h * k / 2) * 2;
         ac = new AudioContext();
         const to = ac.createMediaStreamDestination();
@@ -617,9 +648,9 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
         const v = yield input.getPrimaryVideoTrack();
         a = yield input.getPrimaryAudioTrack();
         if (!v || f.size * 8 / (yield input.computeDuration()) < 15e5) return false;
-        const w = yield v.getDisplayWidth(), h = yield v.getDisplayHeight(), k = Math.min(1, 480 / Math.min(w, h)), even = (n) => Math.round(n * k / 2) * 2, fps = (yield v.computePacketStats(100)).averagePacketRate;
-        big = phone && (tries || f.size > 7e8 || w * h > 9e6 || w * h > 25e5 && navigator.deviceMemory < 4);
-        about(w + " × " + h + ", " + Math.round(fps) + " fps, ");
+        const w2 = yield v.getDisplayWidth(), h = yield v.getDisplayHeight(), k = Math.min(1, 480 / Math.min(w2, h)), even = (n) => Math.round(n * k / 2) * 2, fps = (yield v.computePacketStats(100)).averagePacketRate;
+        big = phone && (tries || f.size > 7e8 || w2 * h > 9e6 || w2 * h > 25e5 && navigator.deviceMemory < 4);
+        about(w2 + " × " + h + ", " + Math.round(fps) + " fps, ");
         if (big && !tries && (yield quick(M, input, a, f))) return true;
         if (big || tries) return yield replay(f);
         u = sender2("video/mp4", N);
@@ -631,7 +662,7 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
           input,
           tracks: "primary",
           output: new M.Output({ format: new M.Mp4OutputFormat({ fastStart: "fragmented" }), target }),
-          video: __spreadValues({ width: even(w), height: even(h), fit: "fill", quality: new M.Quality({ bitrate: 8e5 }), forceTranscode: true }, fps > 31 && { frameRate: 30 })
+          video: __spreadValues({ width: even(w2), height: even(h), fit: "fill", quality: new M.Quality({ bitrate: 8e5 }), forceTranscode: true }, fps > 31 && { frameRate: 30 })
         });
         if (!cv.isValid || cv.utilizedTracks.length < (a ? 2 : 1)) throw Error("Not supported here");
         cv.onProgress = (p) => {
@@ -666,6 +697,131 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     });
   }
   const heavy = (f) => f.size > 1e8;
+  function wrap(f) {
+    return __async(this, null, function* () {
+      let u, out, input;
+      try {
+        const r = yield fetch(LIB, { integrity: SRI }), l = URL.createObjectURL(new Blob([yield r.arrayBuffer()], { type: "text/javascript" })), M = yield new Function("u", "return import(u)")(l);
+        input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(f) });
+        const a = yield input.getPrimaryAudioTrack();
+        if (!a) return false;
+        const total = yield input.computeDuration(), q = new M.Quality({ bitrate: 1e5 }), codec = yield M.getFirstEncodableVideoCodec(["avc", "vp9", "av1"], { width: 640, height: 360, quality: q });
+        if (!codec) return false;
+        const cn = document.createElement("canvas");
+        card2(cn, "0:00");
+        u = sender2("video/mp4", N);
+        out = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: "fragmented" }), target: new M.StreamTarget(new WritableStream({ write(c) {
+          if (c.position !== u.blob.size) throw Error("Unexpected order");
+          u.add(c.data);
+        } })) });
+        const vs = new M.CanvasSource(cn, { codec, quality: q }), as = new M.EncodedAudioPacketSource(yield a.getCodec());
+        out.addVideoTrack(vs);
+        out.addAudioTrack(as);
+        yield out.start();
+        let at = 0, meta = { decoderConfig: yield a.getDecoderConfig() };
+        const picture = (to) => __async(null, null, function* () {
+          while (at <= to) {
+            card2(cn, mmss(at) + " / " + mmss(total));
+            yield vs.add(at, 1);
+            if (at % 10 === 0) state("Preparing your audio: " + Math.floor(at / total * 100) + "%", at / total);
+            at++;
+          }
+        });
+        try {
+          for (var iter = __forAwait(new M.EncodedPacketSink(a).packets()), more, temp, error; more = !(temp = yield iter.next()).done; more = false) {
+            const p = temp.value;
+            if (p.timestamp < 0) continue;
+            yield picture(p.timestamp);
+            yield as.add(p, meta);
+            meta = void 0;
+          }
+        } catch (temp) {
+          error = [temp];
+        } finally {
+          try {
+            more && (temp = iter.return) && (yield temp.call(iter));
+          } finally {
+            if (error)
+              throw error[0];
+          }
+        }
+        vs.close();
+        as.close();
+        yield out.finalize();
+        if (!u.blob.size) throw Error("Empty");
+        up = u;
+        return true;
+      } catch (e) {
+        console.warn(e);
+        u && u.drop();
+        if (out) out.cancel().catch(() => {
+        });
+        return false;
+      } finally {
+        input && input.dispose && input.dispose();
+      }
+    });
+  }
+  function rerecord(f) {
+    return __async(this, null, function* () {
+      const v = document.createElement("audio"), src = URL.createObjectURL(f), cn = document.createElement("canvas");
+      let ac, u, r, t, st;
+      try {
+        v.src = src;
+        yield new Promise((ok, no) => {
+          v.onloadedmetadata = ok;
+          v.onerror = () => no(Error("Can not play it"));
+          setTimeout(() => no(Error("Too slow to open")), 3e4);
+        });
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const to = ac.createMediaStreamDestination();
+        ac.createMediaElementSource(v).connect(to);
+        ac.resume();
+        card2(cn, "0:00");
+        st = cn.captureStream(5);
+        st.addTrack(to.stream.getAudioTracks()[0]);
+        const m = ["video/mp4", "video/webm"].find((t2) => MediaRecorder.isTypeSupported(t2));
+        r = new MediaRecorder(st, __spreadProps(__spreadValues({}, m && { mimeType: m }), { videoBitsPerSecond: 1e5, audioBitsPerSecond: 64e3 }));
+        u = sender2((r.mimeType || m || "video/mp4").split(";")[0], N);
+        let at = -1, last = Date.now();
+        yield new Promise((ok, no) => {
+          r.ondataavailable = (e) => e.data.size && u.add(e.data);
+          r.onerror = () => no(Error("Recorder"));
+          r.onstop = ok;
+          v.onerror = () => no(Error("Playback"));
+          v.onended = () => r.stop();
+          t = setInterval(() => {
+            if (v.currentTime !== at) {
+              at = v.currentTime;
+              last = Date.now();
+            } else if (Date.now() - last > 2e4) no(Error("It stopped"));
+            card2(cn, mmss(at));
+            state("Preparing your audio: " + mmss(at) + ". This takes as long as the audio. Keep this page open and on the screen.", isFinite(v.duration) ? at / v.duration : null);
+          }, 500);
+          v.play().then(() => ac.state === "running" ? r.start(1e3) : no(Error("No sound")), no);
+        });
+        if (!u.blob.size) throw Error("Empty");
+        up = u;
+        return true;
+      } catch (e) {
+        console.warn(e);
+        u && u.drop();
+        if (r && r.state !== "inactive") {
+          r.onstop = null;
+          r.stop();
+        }
+        return false;
+      } finally {
+        clearInterval(t);
+        v.onerror = v.onended = null;
+        v.pause();
+        v.removeAttribute("src");
+        URL.revokeObjectURL(src);
+        if (st) st.getTracks().forEach((t2) => t2.stop());
+        if (ac) ac.close();
+      }
+    });
+  }
   $("file").onchange = $("cap").onchange = (e) => __async(null, null, function* () {
     var _a;
     const f = e.target.files[0];
@@ -684,7 +840,17 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     let big = false;
     const wl = yield (_a = navigator.wakeLock) == null ? void 0 : _a.request("screen").catch(() => {
     });
-    if (!(yield shrink(f))) {
+    if (A) {
+      if (!(yield wrap(f)) && !(yield rerecord(f))) {
+        note.set(null);
+        wl == null ? void 0 : wl.release();
+        e.target.value = "";
+        lock(false);
+        say("");
+        return state("This device could not prepare that audio. Open this same link on a computer with Chrome and choose the audio there.", 0, "bad");
+      }
+      note.set(null);
+    } else if (!(yield shrink(f))) {
       note.set(null);
       up = sender2(f.type || "video/mp4", 2 * N);
       up.add(f);
@@ -714,7 +880,7 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     const wl = yield (_a = navigator.wakeLock) == null ? void 0 : _a.request("screen").catch(() => {
     });
     try {
-      yield up.finish(__spreadValues({}, s), (n, t, slow) => state((slow ? "The connection is slow. Trying again. " : "") + "Sending your video: " + Math.floor(n / t * 100) + "% (" + M(n) + " of " + M(t) + " MB). Keep this page open.", n ? n / t : null));
+      yield up.finish(__spreadValues(__spreadValues({}, s), A && { notes: ("[AUDIO] " + s.notes).trim() }), (n, t, slow) => state((slow ? "The connection is slow. Trying again. " : "") + "Sending your video: " + Math.floor(n / t * 100) + "% (" + M(n) + " of " + M(t) + " MB). Keep this page open.", n ? n / t : null));
       state(X.sent, 1, "ok");
       say(X.sent);
       vid = null;
