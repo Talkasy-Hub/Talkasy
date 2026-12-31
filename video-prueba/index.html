@@ -175,16 +175,60 @@ async function replay(f){
   up=u;tries=0;return true
  }catch(e){console.warn(e);u?.drop();if(r&&r.state!=='inactive'){r.onstop=null;r.stop()}return false}
  finally{clearInterval(t);document.removeEventListener('visibilitychange',vis);v.onerror=v.onended=null;v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(src);st?.getTracks().forEach(t=>t.stop());ac?.close();note.set(null)}}
+// The quick way for very heavy videos: the player of the device shows the video fast and without sound, each picture is saved
+// small with its own time, and the original sound is copied. It speeds up or slows down by itself to what the device can do.
+async function quick(M,input,a,f){
+ const v=document.createElement('video'),cn=document.createElement('canvas'),src=URL.createObjectURL(f);let u,t,vis,out,stop;
+ try{
+  if(!v.requestVideoFrameCallback)return false;
+  v.muted=v.playsInline=true;v.preload='auto';v.src=src;
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Can not play it'));setTimeout(()=>no(Error('Too slow to open')),30000)});
+  const k=Math.min(1,480/Math.min(v.videoWidth,v.videoHeight)),x=cn.getContext('2d',{alpha:false}),q=new M.Quality({bitrate:8e5});
+  cn.width=Math.round(v.videoWidth*k/2)*2;cn.height=Math.round(v.videoHeight*k/2)*2;
+  const codec=await M.getFirstEncodableVideoCodec(['avc','vp9','av1'],{width:cn.width,height:cn.height,quality:q});if(!codec)return false;
+  u=sender('video/mp4',N);
+  out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'fragmented'}),target:new M.StreamTarget(new WritableStream({write(c){if(c.position!==u.blob.size)throw Error('Unexpected order');u.add(c.data)}}))});
+  const vs=new M.CanvasSource(cn,{codec,quality:q}),as=a&&new M.EncodedAudioPacketSource(await a.getCodec());
+  out.addVideoTrack(vs);if(as)out.addAudioTrack(as);await out.start();
+  let at=-1,end=false,wait=0,got=0,mark=0,when=0,rate=2,last=Date.now(),seen=-1;
+  const sound=(async()=>{if(!as)return;let meta={decoderConfig:await a.getDecoderConfig()};
+   for await(const p of new M.EncodedPacketSink(a).packets()){if(stop)return;if(p.timestamp<0)continue;while(!end&&!stop&&p.timestamp>at+1)await W(40);await as.add(p,meta);meta=undefined}
+   as.close()})();sound.catch(()=>{});
+  const play=()=>v.play().then(()=>{v.playbackRate=rate});
+  await new Promise((ok,no)=>{
+   sound.catch(no);v.onerror=()=>no(Error('Playback'));v.onended=ok;
+   const frame=(_,m)=>{
+    if(stop)return;
+    if(m.mediaTime>at+.03&&wait<3){at=m.mediaTime;got++;wait++;x.drawImage(v,0,0,cn.width,cn.height);vs.add(at,1/30).then(()=>wait--,no)}
+    v.requestVideoFrameCallback(frame)};
+   v.requestVideoFrameCallback(frame);
+   vis=()=>{mark=0;if(document.hidden)v.pause();else{last=Date.now();play().catch(()=>{})}};document.addEventListener('visibilitychange',vis);
+   let was=-1;
+   t=setInterval(()=>{
+    if(document.hidden)return;const c=v.currentTime,now=Date.now();
+    if(c!==was){was=c;last=now}else if(now-last>20000)no(Error('It stopped'));
+    // Fewer than 14 pictures per second of video: slower. More than 22: faster.
+    if(!mark||c<when){mark=now;when=c;got=0}
+    else if(now-mark>3000&&c>when){const s=got/(c-when);if(s<14&&rate>1)rate=Math.max(1,rate-.5);else if(s>22&&rate<4)rate+=.5;v.playbackRate=rate;mark=now;when=c;got=0}
+    const n=Math.floor(c/v.duration*100);if(n===seen)return;seen=n;note.set({done:n});
+    const left=Math.ceil((v.duration-c)/rate/60),z='Preparing your video: '+n+'%. '+(left>1?'About '+left+' minutes':'Less than a minute')+' left. Keep this page open and on the screen.';say(z);state(z,c/v.duration)},400);
+   play().catch(no)});
+  while(wait)await W(20);
+  end=true;vs.close();await sound;await out.finalize();
+  if(u.blob.size>f.size)throw Error('Not smaller');
+  console.log('quick',codec,'speed',rate);up=u;tries=0;return true
+ }catch(e){console.warn(e);stop=true;u?.drop();out?.cancel().catch(()=>{});return false}
+ finally{stop=true;clearInterval(t);document.removeEventListener('visibilitychange',vis);v.onerror=v.onended=null;v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(src)}}
 // Makes a heavy video smaller on the device, and sends it while it does. The sound is kept as it is.
 // Returns false when the device can't do it or the video is already light: then the original is sent.
 async function shrink(f){
  if(tries>1)return false;
- let cv,u,last,t,seen=-1,big=false;const phone=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent);const about=x=>note.set({step:'preparing',tries,info:x+Math.round(f.size/1048576)+' MB'});about('');
+ let cv,u,last,t,M,input,a,seen=-1,big=false;const phone=/Android|iPhone|iPad|Mobile/.test(navigator.userAgent);const about=x=>note.set({step:'preparing',tries,info:x+Math.round(f.size/1048576)+' MB'});about('');
  try{
-  const r=await fetch(LIB,{integrity:SRI}),l=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'text/javascript'})),M=await import(l);
-  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f,{useStreamReader:false})}),v=await input.getPrimaryVideoTrack(),a=await input.getPrimaryAudioTrack();
+  const r=await fetch(LIB,{integrity:SRI}),l=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'text/javascript'}));M=await import(l);
+  input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f,{useStreamReader:false})});const v=await input.getPrimaryVideoTrack();a=await input.getPrimaryAudioTrack();
   if(!v||f.size*8/await input.computeDuration()<15e5)return false;
-  const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),k=Math.min(1,480/Math.min(w,h)),even=n=>Math.round(n*k/2)*2,fps=(await v.computePacketStats(100)).averagePacketRate;big=phone&&(tries||f.size>7e8||w*h>9e6||w*h>25e5&&navigator.deviceMemory<4);about(w+' × '+h+', '+Math.round(fps)+' fps, ');if(big||tries){input.dispose?.();return await replay(f)}
+  const w=await v.getDisplayWidth(),h=await v.getDisplayHeight(),k=Math.min(1,480/Math.min(w,h)),even=n=>Math.round(n*k/2)*2,fps=(await v.computePacketStats(100)).averagePacketRate;big=phone&&(tries||f.size>7e8||w*h>9e6||w*h>25e5&&navigator.deviceMemory<4);about(w+' × '+h+', '+Math.round(fps)+' fps, ');if(big&&!tries&&await quick(M,input,a,f))return true;if(big||tries)return await replay(f)
   u=sender('video/mp4',N);
   const target=new M.StreamTarget(new WritableStream({write(c){if(c.position!==u.blob.size)throw Error('Unexpected order');u.add(c.data)}}));
   cv=await M.Conversion.init({input,tracks:'primary',output:new M.Output({format:new M.Mp4OutputFormat({fastStart:'fragmented'}),target}),
@@ -193,7 +237,7 @@ async function shrink(f){
   cv.onProgress=p=>{last=Date.now();const n=Math.floor(p*100);if(n===seen)return;seen=n;note.set({done:n});const t='Preparing your video: '+n+'%. Keep this page open and on the screen.';say(t);state(t+' You can press '+X.submit_button+' when it is ready.',p)};
   last=Date.now();t=setInterval(()=>{if(Date.now()-last>45000)cv.cancel()},5000);
   await cv.execute();if(u.blob.size>f.size)throw Error('Not smaller');up=u;tries=0;return true
- }catch(e){console.warn(e);u?.drop();clearInterval(t);return heavy(f)?await replay(f):false}finally{clearInterval(t);note.set(null)}}
+ }catch(e){console.warn(e);u?.drop();clearInterval(t);return heavy(f)?!big&&input&&await quick(M,input,a,f)||await replay(f):false}finally{clearInterval(t);input?.dispose?.();note.set(null)}}
 const heavy=f=>f.size>1e8;
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return note.set(null);
