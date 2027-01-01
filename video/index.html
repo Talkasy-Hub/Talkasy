@@ -924,6 +924,14 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
       return __spreadProps(__spreadValues({}, BACKUP), { why });
     });
   }
+  // ?level shows only the Level Exam. Without it, only the partial exams.
+  const LV = /[?&]level\b/.test(location.search), mine = (r) => {
+    const o = {};
+    Object.keys(r.levels).forEach((k) => {
+      if (/^Level/.test(k) === LV) o[k] = r.levels[k];
+    });
+    return __spreadProps(__spreadValues({}, r), { levels: o });
+  };
   const fill = (r) => {
     L = r.levels;
     add("teacher", r.teachers);
@@ -940,7 +948,7 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
     p.textContent = t;
   };
   // The lists are ready at once, with the copy inside this page. Nobody waits for the sheet.
-  fill(BACKUP);
+  fill(mine(BACKUP));
   {
     let o = {};
     try {
@@ -972,9 +980,10 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
       state(c.step === "preparing" ? "Your browser closed while it was preparing your video (" + (c.done || 0) + "%, " + c.info + "). Nothing was sent. Choose the same video again: this time the page will use another way." : "Your browser closed while you were choosing a video. Nothing was sent. Close other apps and choose it again.", 0, "bad");
       $("go").scrollIntoView({ block: "center" });
     }
-    foot("v5");
+    foot("v5.1");
     load().then((r) => __async(null, null, function* () {
-      if (r.why) return foot("v5 · Saved copy of the activities (" + r.why + "). " + navigator.userAgent);
+      if (!r.why) r = mine(r);
+      if (r.why) return foot("v5.1 · Saved copy of the activities (" + r.why + "). " + navigator.userAgent);
       // Never changes a list while it is open on the phone.
       while (/^(teacher|lvl)$/.test((document.activeElement || {}).id)) yield W(500);
       const now = JSON.stringify(L[s.lvl]), had = s.lvl;
@@ -990,7 +999,7 @@ var __forAwait = (obj, it, method) => (it = obj[__knownSymbol("asyncIterator")])
       s.teacher = $("teacher").value;
       s.lvl = $("lvl").value;
       if (had !== s.lvl || now !== JSON.stringify(L[s.lvl])) acts2();
-    })).catch((e) => foot("v5 · " + e.message));
+    })).catch((e) => foot("v5.1 · " + e.message));
   }
   texts2();
   camera();
